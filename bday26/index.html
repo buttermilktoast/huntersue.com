@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Hunter turns 10! 🎉</title>
+  <meta property="og:title" content="You're invited — Hunter turns 10!">
+  <meta property="og:description" content="Open your invite to see the details and RSVP.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <header class="hero">
+      <p class="eyebrow">You're invited!</p>
+      <h1>Hunter turns <span class="big">10</span></h1>
+    </header>
+
+    <!-- Shown while looking up the code -->
+    <section id="loading" class="state">
+      <p class="muted">Opening your invite…</p>
+    </section>
+
+    <!-- No code / bad code: let them type it from the card -->
+    <section id="enter" class="state" hidden>
+      <p id="enter-msg">Enter the code from your invite card.</p>
+      <form id="code-form" class="code-form" autocomplete="off">
+        <input id="code-input" name="c" inputmode="text" autocapitalize="characters"
+               maxlength="6" placeholder="e.g. K7P2Q" aria-label="Invite code" required>
+        <button type="submit">Open</button>
+      </form>
+    </section>
+
+    <!-- Valid code -->
+    <section id="invite" class="state" hidden>
+      <p class="greeting">Aloha, <strong id="kid-name"></strong>'s family!</p>
+
+      <dl id="details" class="details"></dl>
+
+      <div id="status" class="status" hidden></div>
+
+      <form id="rsvp-form" class="rsvp">
+        <fieldset class="choice">
+          <legend>Can <span class="kid"></span> come?</legend>
+          <label class="pill"><input type="radio" name="going" value="yes" required><span>🎉 Yes!</span></label>
+          <label class="pill"><input type="radio" name="going" value="no"><span>😢 Can't make it</span></label>
+        </fieldset>
+
+        <div id="going-fields" hidden>
+          <label>Grown-ups staying
+            <select name="adults">
+              <option value="0">0 — just dropping off</option>
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+
+          <label id="siblings-field" hidden>Siblings coming
+            <select name="siblings">
+              <option value="0" selected>0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </label>
+
+          <label>Allergies or food needs
+            <input name="allergies" maxlength="300" placeholder="Optional">
+          </label>
+        </div>
+
+        <label>Your name
+          <input name="parent" maxlength="60" autocomplete="name" required>
+        </label>
+        <label>Phone (in case plans change)
+          <input name="phone" type="tel" maxlength="30" autocomplete="tel">
+        </label>
+        <label>Note for Hunter's family
+          <textarea name="note" maxlength="300" rows="2" placeholder="Optional"></textarea>
+        </label>
+
+        <button type="submit" id="submit-btn">Send RSVP</button>
+        <p id="form-error" class="error" hidden></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

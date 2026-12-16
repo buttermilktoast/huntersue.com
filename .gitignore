@@ -155,3 +155,8 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- huntersue.com: private party data never goes in the public repo ---
+data/guests.csv
+data/event.json
+out/

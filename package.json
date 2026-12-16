@@ -1,0 +1,20 @@
+{
+  "name": "huntersue.com",
+  "private": true,
+  "type": "module",
+  "description": "Hunter's site — 10th birthday invite + RSVP",
+  "scripts": {
+    "deploy": "bash scripts/deploy.sh",
+    "seed": "node scripts/seed.mjs",
+    "cards": "node scripts/seed.mjs --dry",
+    "rsvps": "node scripts/export.mjs",
+    "teardown": "bash scripts/teardown.sh",
+    "serve": "npx --yes serve -l 8080 ."
+  },
+  "devDependencies": {
+    "@aws-sdk/client-cloudformation": "^3.700.0",
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0",
+    "qrcode": "^1.5.4"
+  }
+}

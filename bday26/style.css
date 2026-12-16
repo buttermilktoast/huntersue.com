@@ -1,0 +1,94 @@
+/* Placeholder skin — swap these variables once the theme is picked. */
+:root {
+  --bg: #0f1c3f;
+  --bg2: #1d3a7a;
+  --card: #ffffff;
+  --ink: #1b1f2a;
+  --muted: #6b7280;
+  --accent: #ff6b35;
+  --accent2: #ffc93c;
+  --ok: #16a34a;
+  --radius: 18px;
+  --font: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  font-family: var(--font);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255,201,60,.35) 0 6px, transparent 7px) 0 0/90px 90px,
+    radial-gradient(circle at 70% 60%, rgba(255,107,53,.35) 0 5px, transparent 6px) 0 0/120px 120px,
+    linear-gradient(160deg, var(--bg), var(--bg2));
+  display: grid;
+  place-items: start center;
+  padding: 24px 14px 48px;
+}
+
+.card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  overflow: hidden;
+}
+
+.hero {
+  text-align: center;
+  padding: 28px 20px 22px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+}
+.eyebrow { margin: 0; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; opacity: .95; }
+h1 { margin: 4px 0 0; font-size: 2rem; font-weight: 700; line-height: 1.1; }
+h1 .big { display: block; font-size: 5.5rem; line-height: 1; text-shadow: 0 4px 0 rgba(0,0,0,.15); }
+
+.state { padding: 22px 22px 26px; }
+.muted { color: var(--muted); text-align: center; }
+.greeting { font-size: 1.2rem; margin: 0 0 14px; }
+
+.details { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0 0 18px; }
+.details dt { font-weight: 600; color: var(--muted); }
+.details dd { margin: 0; }
+.details a { color: var(--bg2); }
+
+.status {
+  background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+  padding: 12px 14px; border-radius: 12px; margin: 0 0 16px;
+}
+.status.no { background: #f3f4f6; color: #374151; border-color: #e5e7eb; }
+
+.rsvp { display: grid; gap: 14px; }
+label { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
+input, select, textarea {
+  font: inherit; font-weight: 400;
+  padding: 11px 12px; border: 2px solid #e5e7eb; border-radius: 12px; background: #fff;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+.choice { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice legend { font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+.pill input { position: absolute; opacity: 0; pointer-events: none; }
+.pill span {
+  display: block; text-align: center; padding: 14px 8px; border-radius: 14px;
+  border: 2px solid #e5e7eb; cursor: pointer; font-weight: 600; transition: all .15s;
+}
+.pill input:checked + span { border-color: var(--accent); background: #fff4ee; }
+.pill input:focus-visible + span { outline: 3px solid var(--accent2); }
+#going-fields { display: grid; gap: 14px; }
+#going-fields[hidden] { display: none; }
+
+button {
+  font: inherit; font-weight: 700; font-size: 1.05rem;
+  padding: 14px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--accent); color: #fff;
+}
+button:disabled { opacity: .6; cursor: wait; }
+
+.code-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 10px; }
+.code-form input { text-transform: uppercase; letter-spacing: .2em; font-size: 1.2rem; text-align: center; }
+
+.error { color: #b91c1c; margin: 0; }

@@ -1,0 +1,176 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  huntersue.com birthday invite RSVP API: one DynamoDB table + one Lambda
+  behind a public Function URL. Delete the stack to remove everything.
+
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: https://huntersue.com
+    Description: Sites allowed to call the API from a browser (CORS).
+  ReservedConcurrency:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    Description: >-
+      Max simultaneous Lambda runs (0 = no cap). Only works if your account
+      has spare concurrency; new accounts often don't.
+
+Conditions:
+  CapConcurrency: !Not [!Equals [!Ref ReservedConcurrency, 0]]
+
+Resources:
+  # One row per invite, keyed by the short code on the QR card.
+  # Special row "#EVENT" holds the party details (kept out of the public repo).
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: code
+          AttributeType: S
+      KeySchema:
+        - AttributeName: code
+          KeyType: HASH
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RetentionInDays: 14
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: rsvp-access
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+                Resource: !GetAtt Table.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt LogGroup.Arn
+
+  Fn:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: huntersue.com invite lookup + RSVP
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      MemorySize: 256
+      Timeout: 5
+      ReservedConcurrentExecutions:
+        !If [CapConcurrency, !Ref ReservedConcurrency, !Ref AWS::NoValue]
+      LoggingConfig:
+        LogGroup: !Ref LogGroup
+      Environment:
+        Variables:
+          TABLE: !Ref Table
+      Code:
+        ZipFile: |
+          const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+          const { DynamoDBDocumentClient, GetCommand, UpdateCommand } = require("@aws-sdk/lib-dynamodb");
+          const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+          const T = process.env.TABLE;
+          const CODE = /^[A-Z2-9]{4,6}$/;
+          const out = (s, b) => ({ statusCode: s, headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+          const num = (v, max) => Math.max(0, Math.min(max, parseInt(v, 10) || 0));
+          const txt = (v, max) => String(v ?? "").trim().slice(0, max);
+          const get = (code) => db.send(new GetCommand({ TableName: T, Key: { code } }));
+
+          exports.handler = async (e) => {
+            const method = e.requestContext?.http?.method;
+            try {
+              if (method === "GET") {
+                const c = txt(e.queryStringParameters?.c, 6).toUpperCase();
+                if (!CODE.test(c)) return out(400, { error: "bad_code" });
+                const [inv, ev] = await Promise.all([get(c), get("#EVENT")]);
+                if (!inv.Item) return out(404, { error: "not_found" });
+                const { kid, siblingsOk, rsvp } = inv.Item;
+                return out(200, { kid, siblingsOk: !!siblingsOk, rsvp: rsvp || null, event: ev.Item?.details || null });
+              }
+              if (method === "POST") {
+                let b;
+                try { b = JSON.parse(e.isBase64Encoded ? Buffer.from(e.body || "", "base64").toString() : e.body || "{}"); }
+                catch { return out(400, { error: "bad_json" }); }
+                const c = txt(b.c, 6).toUpperCase();
+                if (!CODE.test(c)) return out(400, { error: "bad_code" });
+                const going = b.going === true;
+                const rsvp = {
+                  going,
+                  adults: going ? num(b.adults, 4) : 0,
+                  siblings: going ? num(b.siblings, 4) : 0,
+                  parent: txt(b.parent, 60),
+                  phone: txt(b.phone, 30),
+                  allergies: txt(b.allergies, 300),
+                  note: txt(b.note, 300),
+                  at: new Date().toISOString(),
+                };
+                // Code must already exist (no new kids), and siblings only where allowed.
+                let cond = "attribute_exists(#k)";
+                const vals = { ":r": rsvp };
+                if (rsvp.siblings > 0) { cond += " AND siblingsOk = :t"; vals[":t"] = true; }
+                await db.send(new UpdateCommand({
+                  TableName: T, Key: { code: c },
+                  UpdateExpression: "SET rsvp = :r",
+                  ConditionExpression: cond,
+                  ExpressionAttributeNames: { "#k": "code" },
+                  ExpressionAttributeValues: vals,
+                }));
+                return out(200, { ok: true, rsvp });
+              }
+              return out(405, { error: "method_not_allowed" });
+            } catch (err) {
+              if (err.name === "ConditionalCheckFailedException") return out(403, { error: "not_allowed" });
+              console.error(err);
+              return out(500, { error: "server_error" });
+            }
+          };
+
+  FnUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      AuthType: NONE
+      TargetFunctionArn: !GetAtt Fn.Arn
+      Cors:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [GET, POST]
+        AllowHeaders: [content-type]
+        MaxAge: 3600
+
+  # Public Function URLs need BOTH statements (InvokeFunctionUrl + InvokeFunction).
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fn
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  InvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fn
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  ApiUrl:
+    Description: Paste-free — deploy.sh writes this into bday26/config.js
+    Value: !GetAtt FnUrl.FunctionUrl
+  TableName:
+    Value: !Ref Table
