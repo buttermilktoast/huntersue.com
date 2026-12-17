@@ -40,9 +40,15 @@ npm run teardown   # interactive; deletes the stack and ALL RSVP data
 
 **Seeding (`scripts/seed.mjs`)** can be re-run safely. It writes generated codes back into `data/guests.csv`, then uses `UpdateItem SET kid, siblingsOk` so existing `rsvp` attributes survive. `#EVENT` is overwritten with `PutCommand` from `data/event.json`. `scripts/lib.mjs` finds the table name from the CloudFormation stack output and has a small hand-rolled CSV reader/writer (no CSV dependency).
 
+## Themes / design picker (temporary)
+
+`bday26/index.html` holds four themes (`arcade`, `blocks`, `bricks`, `hoops`) as `<template id="hero-*">` / `<template id="scene-*">` blocks; `app.js` swaps them in and sets `body[data-theme]`. Per-theme wording lives in `THEMES` in `app.js`, styles in `style.css` (scoped by `[data-theme="…"]`), and decorative SVG in `art.js` (built from constants only). `?t=<theme>` picks a theme.
+
+While `SHOW_PICKER = true` in `app.js`, a top bar lets you switch themes, and visiting without a `?c=` code shows a **preview** invite from `bday26/preview.js` (no API calls). `preview.js` contains the real party details, which breaks the privacy rule above, so it's allowed only while picking a design. **Before invites go out:** set `SHOW_PICKER = false`, set `DEFAULT_THEME`, delete `preview.js`, and trim the Google Fonts link to the chosen theme's fonts.
+
 ## Things that must stay in sync
 
 - **Invite code format:** seed generates 5 chars from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O/1/I/L). The Lambda validates `/^[A-Z2-9]{4,6}$/` and the code input has `maxlength="6"`.
 - **RSVP field limits** are set in three places: the HTML `maxlength`/`<select>` options, the Lambda's `txt()`/`num()` clamps (text 60/30/300; adults and siblings capped at 4), and the `writeCsv` column lists in `export.mjs`.
-- **Event detail keys:** `DETAIL_LABELS` in `app.js` decides which `event.json` keys are shown and in what order (`date, time, place, address, bring, rsvpBy, contact`, plus `mapUrl` for the address link). `data/event.example.json` documents them.
+- **Event detail keys:** `DETAIL_LABELS` in `app.js` decides which `event.json` keys are shown and in what order (`date, time, place, address, dropoff, bring, rsvpBy, contact`, plus `mapUrl` for the address link). Themes can relabel keys via `THEMES[x].labels`. `data/event.example.json` documents them.
 - **CORS:** `AllowedOrigins` on the Function URL. A new origin requires a redeploy with `ORIGINS=...`.

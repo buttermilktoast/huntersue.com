@@ -12,51 +12,53 @@
   <meta property="og:description" content="Open your invite to see the details and RSVP.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- All theme fonts while picking a design; trim to the chosen theme's fonts afterwards. -->
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Graduate&family=Lilita+One&family=Nunito:wght@600;700;800;900&family=Press+Start+2P&family=Share+Tech+Mono&family=Titan+One&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main class="card">
-    <header class="hero">
-      <p class="eyebrow">You're invited!</p>
-      <h1>Hunter turns <span class="big">10</span></h1>
-    </header>
+<body data-theme="arcade">
+  <nav id="picker" class="picker" aria-label="Choose a design" hidden></nav>
 
-    <!-- Shown while looking up the code -->
+  <div id="scene" aria-hidden="true"></div>
+
+  <header id="hero"></header>
+
+  <main class="card">
+    <p id="preview-flag" class="preview-flag" hidden>Preview · sample invite</p>
+
     <section id="loading" class="state">
       <p class="muted">Opening your invite…</p>
     </section>
 
-    <!-- No code / bad code: let them type it from the card -->
     <section id="enter" class="state" hidden>
-      <p id="enter-msg">Enter the code from your invite card.</p>
+      <p id="enter-msg" class="enter-msg"></p>
       <form id="code-form" class="code-form" autocomplete="off">
         <input id="code-input" name="c" inputmode="text" autocapitalize="characters"
-               maxlength="6" placeholder="e.g. K7P2Q" aria-label="Invite code" required>
-        <button type="submit">Open</button>
+               maxlength="6" placeholder="K7P2Q" aria-label="Invite code" required>
+        <button type="submit" data-copy="enterBtn"></button>
       </form>
     </section>
 
-    <!-- Valid code -->
     <section id="invite" class="state" hidden>
-      <p class="greeting">Aloha, <strong id="kid-name"></strong>'s family!</p>
+      <p class="greeting">Aloha, <strong class="kid"></strong>'s family!</p>
 
+      <h2 class="briefing" data-copy="briefing"></h2>
       <dl id="details" class="details"></dl>
 
-      <div id="status" class="status" hidden></div>
+      <div id="status" class="status" role="status" hidden></div>
 
       <form id="rsvp-form" class="rsvp">
         <fieldset class="choice">
-          <legend>Can <span class="kid"></span> come?</legend>
-          <label class="pill"><input type="radio" name="going" value="yes" required><span>🎉 Yes!</span></label>
-          <label class="pill"><input type="radio" name="going" value="no"><span>😢 Can't make it</span></label>
+          <legend data-copy="question"></legend>
+          <label class="pill"><input type="radio" name="going" value="yes" required><span data-copy="yes"></span></label>
+          <label class="pill"><input type="radio" name="going" value="no"><span data-copy="no"></span></label>
         </fieldset>
 
         <div id="going-fields" hidden>
-          <label>Grown-ups staying
+          <label>Grown-ups staying (optional)
             <select name="adults">
-              <option value="0">0 — just dropping off</option>
-              <option value="1" selected>1</option>
+              <option value="0" selected>0 — dropping off</option>
+              <option value="1">1</option>
               <option value="2">2</option>
               <option value="3">3</option>
               <option value="4">4</option>
@@ -80,20 +82,93 @@
         <label>Your name
           <input name="parent" maxlength="60" autocomplete="name" required>
         </label>
-        <label>Phone (in case plans change)
+        <label>Phone (for pickup or changes)
           <input name="phone" type="tel" maxlength="30" autocomplete="tel">
         </label>
         <label>Note for Hunter's family
           <textarea name="note" maxlength="300" rows="2" placeholder="Optional"></textarea>
         </label>
 
-        <button type="submit" id="submit-btn">Send RSVP</button>
+        <button type="submit" id="submit-btn"></button>
         <p id="form-error" class="error" hidden></p>
       </form>
     </section>
   </main>
 
+  <!-- ============ ARCADE ============ -->
+  <template id="hero-arcade">
+    <div class="hud"><span>1UP <b>HUNTER</b></span><span>HI <b>000010</b></span><span>CREDIT <b>01</b></span></div>
+    <div class="art pad" data-art="gamepad" aria-hidden="true"></div>
+    <p class="eyebrow"><span class="blink">★</span> BIRTHDAY MODE <span class="blink">★</span></p>
+    <h1 class="level" aria-label="Hunter turns 10">
+      <span class="lv" data-text="LEVEL">LEVEL</span>
+      <span class="ten" data-text="10">10</span>
+    </h1>
+    <p class="unlock">UNLOCKED!</p>
+    <div class="art lives" data-art="hearts" aria-hidden="true"></div>
+    <div class="xp" aria-hidden="true"><span>XP</span><span class="bar"><i></i></span><span>MAX</span></div>
+    <p class="sub">Hunter is turning 10. Grab a controller and join the party!</p>
+  </template>
+  <template id="scene-arcade">
+    <div class="stars"></div><div class="sun"></div><div class="grid"></div><div class="scan"></div>
+  </template>
+
+  <!-- ============ BLOCK WORLD ============ -->
+  <template id="hero-blocks">
+    <p class="eyebrow">Hunter's</p>
+    <h1 aria-label="Hunter's birthday obby"><span class="t1">BIRTHDAY</span><span class="t2">OBBY</span></h1>
+    <div class="art bigcube" data-art="cube10" aria-hidden="true"></div>
+    <div class="stage"><span class="art flag" data-art="flag" aria-hidden="true"></span><b>STAGE 10</b>&nbsp;unlocked!</div>
+    <p class="sub">Hunter is turning 10. Spawn in and party with us!</p>
+  </template>
+  <template id="scene-blocks">
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="art float f1" data-art="cubeRed"></div>
+    <div class="art float f2" data-art="cubeBlue"></div>
+    <div class="art float f3" data-art="cubeGreen"></div>
+    <div class="art float f4" data-art="cubeYellow"></div>
+    <div class="art float f5" data-art="cubeBlue"></div>
+  </template>
+
+  <!-- ============ BRICK BUILD ============ -->
+  <template id="hero-bricks">
+    <p class="eyebrow">Let's build a party!</p>
+    <h1 class="sr-only">Hunter turns 10</h1>
+    <div class="art name" data-art="brickName" aria-hidden="true"></div>
+    <p class="turns">is turning</p>
+    <div class="art ten" data-art="brickTen" aria-hidden="true"></div>
+    <p class="sub">One brick at a time — come help us celebrate!</p>
+  </template>
+  <template id="scene-bricks">
+    <div class="art loose l1" data-art="looseRed"></div>
+    <div class="art loose l2" data-art="looseYellow"></div>
+    <div class="art loose l3" data-art="looseGreen"></div>
+    <div class="art loose l4" data-art="looseBlue"></div>
+  </template>
+
+  <!-- ============ HOOPS ============ -->
+  <template id="hero-hoops">
+    <div class="board" role="img" aria-label="Scoreboard: Hunter 10">
+      <div class="board-top">BIRTHDAY GAME</div>
+      <div class="board-row">
+        <div class="team"><span class="tname">HUNTER</span><span class="digits">10</span></div>
+        <div class="period"><span class="tname">QTR</span><span class="digits sm">4</span></div>
+        <div class="team"><span class="tname">GUESTS</span><span class="digits">00</span></div>
+      </div>
+    </div>
+    <div class="jersey-wrap" aria-hidden="true">
+      <div class="art jersey" data-art="jersey"></div>
+      <div class="art ball" data-art="ball"></div>
+    </div>
+    <h1><span>Hunter's turning</span> <b>10!</b></h1>
+    <p class="sub">Game day is here — and you're on the roster.</p>
+  </template>
+  <template id="scene-hoops">
+    <div class="lights"></div><div class="court"></div>
+  </template>
+
   <script src="config.js"></script>
+  <script src="art.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
