@@ -71,6 +71,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .pill input:checked + span { border-color: var(--accent); background: var(--pill-on, #fff4ee); }
 .pill input:focus-visible + span { outline: 3px solid var(--accent2, var(--accent)); outline-offset: 2px; }
 #going-fields { display: grid; gap: 14px; }
+#going-fields .choice.small legend { font-size: 1em; margin-bottom: 8px; }
+#going-fields .choice.small .pill span { min-height: 46px; font-size: .92em; }
+[data-theme="arcade"] #going-fields .choice.small legend { font-size: 11px; }
+[data-theme="arcade"] #going-fields .choice.small .pill span { font-size: 10px; }
+.hint { grid-column: 1 / -1; margin: 0; font-size: .85em; opacity: .7; }
 #going-fields[hidden] { display: none; }
 
 button {
@@ -351,13 +356,13 @@ button:disabled { opacity: .6; cursor: wait; }
 [data-theme="bricks"] .details { border-left: 8px solid #ffc515; padding: 4px 0 4px 14px; }
 [data-theme="bricks"] .choice legend { font-family: "Titan One", sans-serif; font-weight: 400; font-size: 21px; }
 [data-theme="bricks"] .pill span { font-weight: 900; position: relative; margin-top: 8px; border: 0; color: #fff; background: #1560bd; box-shadow: inset 0 -5px 0 rgba(0,0,0,.2); }
-[data-theme="bricks"] .pill:last-child span { background: #8a929e; }
+[data-theme="bricks"] .pill:last-of-type span { background: #8a929e; }
 [data-theme="bricks"] .pill span::before {
   content: ""; position: absolute; left: 14%; right: 14%; top: -8px; height: 9px;
   background: radial-gradient(ellipse at 50% 100%, var(--stud, #1560bd) 0 12px, transparent 12.5px) 0 0/50% 20px repeat-x;
 }
-[data-theme="bricks"] .pill:first-child span::before { --stud: #1560bd; }
-[data-theme="bricks"] .pill:last-child span::before { --stud: #8a929e; }
+[data-theme="bricks"] .pill:first-of-type span::before { --stud: #1560bd; }
+[data-theme="bricks"] .pill:last-of-type span::before { --stud: #8a929e; }
 [data-theme="bricks"] .pill input:checked + span { background: #ffc515; color: #1b1f2a; outline: 3px solid #1b1f2a; }
 [data-theme="bricks"] .pill input:checked + span::before { --stud: #ffc515; }
 [data-theme="bricks"] button {

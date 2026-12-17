@@ -55,15 +55,12 @@
         </fieldset>
 
         <div id="going-fields" hidden>
-          <label>Grown-ups staying (optional)
-            <select name="adults">
-              <option value="0" selected>0 — dropping off</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-            </select>
-          </label>
+          <fieldset class="choice small">
+            <legend>Drop-off or staying?</legend>
+            <label class="pill"><input type="radio" name="adults" value="0" checked><span>🚗 Dropping off</span></label>
+            <label class="pill"><input type="radio" name="adults" value="1"><span>1 grown-up staying</span></label>
+            <p class="hint">It's a drop-off party, so you're free until pickup. We've got them!</p>
+          </fieldset>
 
           <label id="siblings-field" hidden>Siblings coming
             <select name="siblings">

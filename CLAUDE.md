@@ -49,6 +49,6 @@ While `SHOW_PICKER = true` in `app.js`, a top bar lets you switch themes, and vi
 ## Things that must stay in sync
 
 - **Invite code format:** seed generates 5 chars from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O/1/I/L). The Lambda validates `/^[A-Z2-9]{4,6}$/` and the code input has `maxlength="6"`.
-- **RSVP field limits** are set in three places: the HTML `maxlength`/`<select>` options, the Lambda's `txt()`/`num()` clamps (text 60/30/300; adults and siblings capped at 4), and the `writeCsv` column lists in `export.mjs`.
+- **RSVP field limits** are set in three places: the HTML `maxlength`/radio/`<select>` options (adults is a 0/1 drop-off-or-staying radio, by design, to keep it a drop-off party), the Lambda's `txt()`/`num()` clamps (text 60/30/300; adults and siblings capped at 4), and the `writeCsv` column lists in `export.mjs`.
 - **Event detail keys:** `DETAIL_LABELS` in `app.js` decides which `event.json` keys are shown and in what order (`date, time, place, address, dropoff, bring, rsvpBy, contact`, plus `mapUrl` for the address link). Themes can relabel keys via `THEMES[x].labels`. `data/event.example.json` documents them.
 - **CORS:** `AllowedOrigins` on the Function URL. A new origin requires a redeploy with `ORIGINS=...`.
