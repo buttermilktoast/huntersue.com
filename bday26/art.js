@@ -109,6 +109,73 @@ window.ART = (() => {
         fill="#f26b1d" stroke="#fff" stroke-width="5" paint-order="stroke">10</text>
     </svg>`;
 
+  // ---------- Pokémon ----------
+  const trainerName = () => `
+    <svg viewBox="0 0 420 112">
+      <defs>
+        <g id="hunterLetters">
+          <path transform="translate(8 38) rotate(-14)" d="M0 0H20V23H37V-2H57V65H37V41H20V68H0Z"/>
+          <path transform="translate(76 21) rotate(-8)" d="M0 0H20V39Q20 50 29 50T38 39V0H58V40Q58 68 29 68T0 40Z"/>
+          <path transform="translate(144 11) rotate(-3)" d="M0 0H19L40 33V0H59V67H40L19 35V67H0Z"/>
+          <path transform="translate(213 8) rotate(3)" d="M0 0H60V19H41V67H19V19H0Z"/>
+          <path transform="translate(283 13) rotate(9)" d="M0 0H51V17H20V25H45V41H20V50H52V67H0Z"/>
+          <path transform="translate(351 25) rotate(14)" fill-rule="evenodd"
+            d="M0 0H29Q57 0 57 22Q57 37 43 42L62 65L39 69L20 44V67H0ZM20 16V30H27Q37 30 37 23T27 16Z"/>
+        </g>
+      </defs>
+      <g stroke-linejoin="round" paint-order="stroke">
+        <use href="#hunterLetters" y="5" stroke="#132e68" stroke-width="15" fill="#132e68"/>
+        <use href="#hunterLetters" stroke="#2057b3" stroke-width="13" fill="#ffda25"/>
+      </g>
+    </svg>`;
+
+  const birthdayPikachu = () => `
+    <svg viewBox="0 0 400 220">
+      <!-- Sparks and confetti -->
+      <path fill="#fff" d="M39 113Q41 95 54 94Q41 92 39 75Q37 92 24 94Q37 95 39 113M338 43l4 12 11 4-11 4-4 13-4-13-12-4 12-4Z"/>
+      <path fill="#ffda25" stroke="#fff" stroke-width="3" d="M34 21l-4 18 14-2-15 27 3-18-14 2Z M63 162l5 12 12 5-12 4-5 13-5-13-12-4 12-5Z"/>
+      <path stroke="#f43847" stroke-width="7" d="M75 81l10 10M375 152l-6 14"/>
+      <path stroke="#2155ae" stroke-width="7" d="M15 132l12-6M375 28l-10 10"/>
+      <g stroke="#29212b" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="#ffda25">
+        <!-- Tail, body and ears -->
+        <path d="M237 196l52-38-19-26 91-63 13 53-61 24 13 29-72 37Z"/>
+        <path d="M151 142Q126 179 132 218H266Q269 176 239 140Z"/>
+        <path fill="#efa323" stroke="none" d="M141 166q48 31 110 1l-11-23h-84Z"/>
+        <path d="M146 78Q97 72 58 12Q129 19 165 61M232 62Q259 22 319 9Q304 57 253 81"/>
+        <path fill="#29212b" d="M58 12Q72 34 91 49L103 23Q84 14 58 12M319 9Q299 13 282 22L298 47Q312 30 319 9"/>
+        <!-- Face -->
+        <path d="M148 59Q193 32 241 58Q263 71 263 101C264 116 279 130 258 148Q238 165 195 166Q151 166 130 149C110 132 125 115 126 101Q126 75 148 59Z"/>
+        <g fill="#29212b" stroke="none">
+          <circle cx="160" cy="99" r="12"/><circle cx="227" cy="99" r="12"/>
+          <circle cx="164" cy="95" r="5" fill="#fff"/><circle cx="231" cy="95" r="5" fill="#fff"/>
+          <path d="M189 108Q194 105 199 108L194 112Z"/>
+        </g>
+        <g stroke-width="2.5">
+          <circle cx="139" cy="127" r="13" fill="#f33832"/><circle cx="249" cy="127" r="13" fill="#f33832"/>
+          <path fill="#8c3042" d="M178 123Q194 169 210 123L194 118Z"/>
+          <path fill="#ff8992" stroke="none" d="M184 133Q194 128 204 133Q194 155 184 133Z"/>
+          <path d="M172 119Q182 128 194 118Q206 128 216 119"/>
+        </g>
+        <!-- Party hat -->
+        <path fill="#f43847" d="M168 54L210 8L225 55Q199 46 168 54Z"/>
+        <path fill="#fff" stroke="none" d="M182 41l10-11 22-6 3 10Z"/>
+        <circle fill="#ffda25" cx="210" cy="9" r="7"/>
+        <!-- Waving paw -->
+        <path d="M135 200Q94 182 84 135Q82 126 89 130Q84 116 94 121Q95 110 104 120Q111 116 116 130Q122 121 125 131L125 145Q137 157 154 164"/>
+        <!-- Poké Ball and paw -->
+        <g transform="translate(282 169) rotate(18)">
+          <circle r="45" fill="#fff"/>
+          <path d="M-45 0A45 45 0 0 1 45 0Z" fill="#f43847"/>
+          <path d="M-41 11Q6 47 43 1A43 43 0 0 1-41 11" fill="#cbd9ed" stroke="none"/>
+          <path d="M-44 0H44" stroke-width="9"/>
+          <circle r="15" fill="white" stroke-width="5"/>
+          <circle r="8" fill="white" stroke-width="2"/>
+          <path d="M-29-17Q-25-26-16-30" fill="none" stroke="#fff" stroke-width="6"/>
+        </g>
+        <path d="M219 203Q241 173 267 175Q276 176 272 182Q284 183 277 191Q286 198 274 201Q278 209 262 214H231"/>
+      </g>
+    </svg>`;
+
   return {
     hearts: () => Array.from({ length: 10 }, (_, i) =>
       `<span style="--i:${i}">${px(HEART, { X: "#ff3d7f", o: "#ffd6e5" }, 3)}</span>`).join(""),
@@ -127,5 +194,6 @@ window.ART = (() => {
     looseGreen: () => loose(BRICK.green, 1),
     looseBlue: () => loose(BRICK.blue, 2),
     ball, jersey,
+    trainerName, birthdayPikachu,
   };
 })();

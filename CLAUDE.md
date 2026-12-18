@@ -42,7 +42,7 @@ npm run teardown   # interactive; deletes the stack and ALL RSVP data
 
 ## Themes / design picker (temporary)
 
-`bday26/index.html` holds four themes (`arcade`, `blocks`, `bricks`, `hoops`) as `<template id="hero-*">` / `<template id="scene-*">` blocks; `app.js` swaps them in and sets `body[data-theme]`. Per-theme wording lives in `THEMES` in `app.js`, styles in `style.css` (scoped by `[data-theme="…"]`), and decorative SVG in `art.js` (built from constants only). `?t=<theme>` picks a theme.
+`bday26/index.html` holds five themes (`arcade`, `blocks`, `bricks`, `hoops`, `pokemon`) as `<template id="hero-*">` / `<template id="scene-*">` blocks. `app.js` swaps them in and sets `body[data-theme]`. Per-theme wording lives in `THEMES` in `app.js`, styles in `style.css` (scoped by `[data-theme="…"]`), and decorative SVG in `art.js` (built from constants only). `?t=<theme>` picks a theme.
 
 While `SHOW_PICKER = true` in `app.js`, a top bar lets you switch themes, and visiting without a `?c=` code shows a **preview** invite from `bday26/preview.js` (no API calls). `preview.js` contains the real party details, which breaks the privacy rule above, so it's allowed only while picking a design. **Before invites go out:** set `SHOW_PICKER = false`, set `DEFAULT_THEME`, delete `preview.js`, and trim the Google Fonts link to the chosen theme's fonts.
 

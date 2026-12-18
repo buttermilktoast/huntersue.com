@@ -68,6 +68,20 @@
       declined: "Got it — we'll miss you on the court!",
       labels: { date: "Game day", time: "Tip-off", place: "Arena" },
     },
+    pokemon: {
+      label: "⚡ Pokémon",
+      briefing: "Party Pokédex",
+      question: "Can Trainer {kid} join the party?",
+      yes: "Count me in!",
+      no: "Can't make it",
+      submit: "Send RSVP",
+      update: "Update RSVP",
+      enterMsg: "Trainer, enter the code from your invite card.",
+      enterBtn: "Go!",
+      joined: (k) => `Trainer ${k} joined Hunter's team!`,
+      declined: "We'll miss you, Trainer!",
+      labels: { place: "Meet at" },
+    },
   };
 
   let theme = THEMES[params.get("t")] ? params.get("t") : DEFAULT_THEME;
@@ -96,6 +110,7 @@
     document.querySelectorAll("#picker [data-theme]").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.theme === name)));
     if (SHOW_PICKER) {
+      $("picker").querySelector('[aria-pressed="true"]').scrollIntoView({ block: "nearest", inline: "nearest" });
       const u = new URL(location.href);
       u.searchParams.set("t", name);
       history.replaceState(null, "", u);

@@ -450,3 +450,82 @@ button:disabled { opacity: .6; cursor: wait; }
 [data-theme="hoops"] button:active { transform: translateY(4px); box-shadow: 0 2px 0 #b54a0c; }
 [data-theme="hoops"] .code-form button { font-size: 18px; padding: 0 20px; }
 [data-theme="hoops"] .code-form input { font-family: "Share Tech Mono", monospace; }
+
+/* =====================================================================
+   ⚡ POKÉMON — Pikachu, sunny skies and a Pokédex party invite
+   ===================================================================== */
+body[data-theme="pokemon"] {
+  --page: #93e3ff; --ink: #142e59; --accent: #1c50a1;
+  --field-line: #afc4dd; --focus: #ffe45b; --pill-on: #ffdf3c;
+  --display: "Lilita One", "Arial Black", sans-serif;
+}
+[data-theme="pokemon"] #scene {
+  background:
+    repeating-conic-gradient(at 50% 32%, #ffffff20 0 10deg, transparent 10deg 20deg),
+    linear-gradient(#36aff8, #a7edff 55%, #fffcce 85%);
+}
+[data-theme="pokemon"] .clouds::before,
+[data-theme="pokemon"] .clouds::after {
+  content: ""; position: absolute; width: 190px; height: 100px;
+  background:
+    radial-gradient(circle at 40% 53%, white 44px, transparent 45px),
+    radial-gradient(circle at 68% 64%, white 33px, transparent 34px),
+    linear-gradient(white, white) center bottom 3px / 136px 43px no-repeat,
+    radial-gradient(circle at 14% 74%, white 23px, transparent 24px),
+    radial-gradient(circle at 86% 74%, white 23px, transparent 24px);
+  filter: drop-shadow(0 7px #daeffe);
+}
+[data-theme="pokemon"] .clouds::before { top: 19%; left: calc(18% - 140px); }
+[data-theme="pokemon"] .clouds::after { top: 34%; right: calc(18% - 140px); transform: scaleX(-1); }
+[data-theme="pokemon"] .hills {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 77% 25% at 26% 105%, #79ce4f 99%, transparent 100%),
+    radial-gradient(ellipse 73% 31% at 98% 100%, #b7e95d 99%, transparent 100%),
+    radial-gradient(ellipse 57% 34% at 0 100%, #65c59c 99%, transparent 100%);
+}
+
+[data-theme="pokemon"] h1 { max-width: 420px; margin: 0 auto; }
+[data-theme="pokemon"] .trainer-name { display: block; }
+[data-theme="pokemon"] .mascot { display: block; margin: -1% auto 0; width: 94%; }
+[data-theme="pokemon"] .ribbon {
+  position: relative; display: block; margin: -5% auto 0; width: 78%;
+  transform: rotate(-2deg); border-radius: 14px;
+  background: #df233a; color: #fff; border: 4px solid var(--ink);
+  box-shadow: inset 0 -6px #ad1731, 0 4px var(--ink);
+  font: 400 clamp(32px, 10vw, 48px)/1 var(--display); text-transform: uppercase;
+  text-shadow: 0 3px #941529; padding: 6px 0 10px;
+}
+[data-theme="pokemon"] .ribbon::before, [data-theme="pokemon"] .ribbon::after {
+  content: "★"; color: #ffdf3c; font-size: .5em; vertical-align: middle; margin: 0 .6em;
+}
+[data-theme="pokemon"] .sub {
+  font-size: clamp(16px, 4.6vw, 20px); font-weight: 900; margin-top: 20px;
+  text-shadow: 0 2px 0 #fff8; text-wrap: balance;
+}
+[data-theme="pokemon"] .card {
+  border: 6px solid #ffda25; border-radius: 24px; padding-inline: clamp(14px, 4vw, 22px);
+  box-shadow: 0 0 0 4px var(--ink), 0 10px var(--ink), 0 20px 30px #142e5933;
+  overflow-wrap: anywhere;
+}
+[data-theme="pokemon"] .greeting, [data-theme="pokemon"] .choice legend { font: 400 23px/1.15 var(--display); }
+[data-theme="pokemon"] .greeting strong { color: var(--accent); font-weight: inherit; }
+[data-theme="pokemon"] .briefing {
+  display: flex; align-items: center; gap: 9px;
+  color: #b81931; font-weight: 900; margin: 0;
+}
+[data-theme="pokemon"] .briefing::before {
+  content: ""; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%;
+  background: radial-gradient(white 18%, var(--ink) 20% 34%, transparent 36%),
+              linear-gradient(#f43847 43%, var(--ink) 43% 57%, white 57%);
+}
+[data-theme="pokemon"] .details { background: #eff7ff; border-radius: 12px; padding: 14px; column-gap: 12px; }
+[data-theme="pokemon"] .details dt { opacity: 1; color: var(--accent); }
+[data-theme="pokemon"] .pill span { font-weight: 900; }
+[data-theme="pokemon"] .pill input:checked + span { box-shadow: 0 3px var(--accent); }
+[data-theme="pokemon"] .card button {
+  background: #d71c36; border: 3px solid var(--ink); border-radius: 50px;
+  box-shadow: 0 4px var(--ink); font: 400 23px/1 var(--display);
+}
+[data-theme="pokemon"] .card button:active { transform: translateY(3px); box-shadow: 0 1px var(--ink); }
+[data-theme="pokemon"] .code-form input { min-width: 0; font-weight: 900; }
