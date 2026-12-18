@@ -41,13 +41,11 @@ npm run teardown   # interactive; deletes the stack and ALL RSVP data
 
 **Seeding (`scripts/seed.mjs`)** can be re-run safely. It writes generated codes back into `data/guests.csv`, then uses `UpdateItem SET kid, siblingsOk` so existing `rsvp` attributes survive. `#EVENT` is overwritten with `PutCommand` from `data/event.json`. `scripts/lib.mjs` finds the table name from the CloudFormation stack output and has a small hand-rolled CSV reader/writer (no CSV dependency).
 
-## Pokémon invite and temporary public preview
+## Pokémon invite
 
 The header in `bday26/index.html` uses `hunter.svg` for the lettering and `birthday-team.svg` for Bagon and Pikachu.
 
-While `SHOW_PREVIEW` is true in `app.js`, visiting `/bday26/` without a code loads `preview.js`. This temporary exception to the privacy rule makes the real party details public. Preview RSVPs stay in the browser. Use `?view=code` for the code screen or `?c=CODE` for the API flow.
-
-**Before sending invites**, set `SHOW_PREVIEW` to false and delete `bday26/preview.js`.
+Both `/bday26/` and the email link `/bday26/?view=code` show the code form. QR links with `?c=CODE` look up the invite directly through the API.
 
 ## Things that must stay in sync
 

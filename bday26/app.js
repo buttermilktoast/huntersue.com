@@ -1,10 +1,8 @@
 (() => {
-  const SHOW_PREVIEW = true;
   const API = window.RSVP_API;
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const code = (params.get("c") || "").trim().toUpperCase();
-  const preview = SHOW_PREVIEW && !code && params.get("view") !== "code";
   let invite = null;
 
   const states = ["loading", "enter", "invite"];
@@ -23,7 +21,6 @@
 
   function askForCode(msg) {
     $("enter-msg").textContent = msg || "Trainer, enter the code from your invite card.";
-    $("back-to-preview").hidden = !SHOW_PREVIEW;
     show("enter");
   }
 
@@ -70,7 +67,6 @@
     $("email-field").hidden = form.email.disabled;
     $("email-hint").textContent = saved
       ? "Enter a new address or leave blank to remove the saved address when you update."
-      : preview ? "Preview only. No email will be sent."
       : "We’ll save this address to confirm your RSVP and any changes.";
   }
 
@@ -108,11 +104,6 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (preview) {
-      $("preview-status").hidden = false;
-      $("preview-status").scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
     const btn = $("submit-btn"), err = $("form-error");
     err.hidden = true;
     btn.disabled = true;
@@ -167,16 +158,6 @@
   }
 
   async function load() {
-    if (preview) {
-      try {
-        invite = (await import("./preview.js")).default;
-      } catch {
-        return askForCode();
-      }
-      $("preview-flag").hidden = false;
-      $("submit-btn").textContent = "Preview RSVP";
-      return showInvite();
-    }
     if (!code) return askForCode();
     if (!API || API.includes("REPLACE_ME")) return askForCode("RSVPs aren't open yet — check back soon!");
     try {

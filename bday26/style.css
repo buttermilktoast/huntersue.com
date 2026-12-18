@@ -26,14 +26,6 @@ body {
 }
 .state { display: grid; gap: 14px; }
 .muted { text-align: center; opacity: .7; }
-.preview-flag {
-  display: grid; gap: 4px; margin: -6px 0 14px; padding: 10px;
-  font-size: 15px; text-align: center; color: #805000;
-  background: #fff3c4; border: 1px dashed #e0b84a; border-radius: 12px;
-}
-.preview-flag a, #back-to-preview {
-  color: var(--accent); text-align: center; font-weight: 900; text-underline-offset: 3px;
-}
 
 .greeting { font-size: 1.2em; margin: 0; }
 .briefing { margin: 6px 0 0; font-size: .85em; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }

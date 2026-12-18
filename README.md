@@ -12,7 +12,7 @@ Each invited kid gets a QR card with a short code (`huntersue.com/bday26/?c=K7P2
 The API requires a valid code and **can't create new kids**.
 RSVPs only update rows you seeded. Siblings are allowed only on invites you mark `siblingsOk`.
 
-**Temporary public preview** — `/bday26/` shows a sample invite with the real party details and lets you try the form without saving an RSVP. Use `/bday26/?view=code` to see the code screen. Before sending invites, set `SHOW_PREVIEW` to false in `bday26/app.js` and delete `bday26/preview.js`.
+Visitors to `/bday26/` enter their invite code to see the party details and RSVP. QR links include the code and open the invite directly.
 
 The guest list and saved RSVPs live in DynamoDB.
 (`data/guests.csv`, `data/event.json` and `out/` are git-ignored.)
@@ -58,7 +58,7 @@ open out/cards.html                            # print it (2 cards per row)
 
 Families can enter an optional email address to receive confirmations of their RSVP and changes, including declines. The saved address stays on the invite in DynamoDB. The page shows a checkbox to reuse it. Uncheck it to replace the address or clear it by leaving the field blank when saving. The guest export excludes these addresses.
 
-The Lambda sends through SES from `rsvp@huntersue.com`. Verify the domain and enable production sending in the same AWS region as the stack. The HTML and text versions both direct families to enter their code to make changes. The public preview sends nothing.
+The Lambda sends through SES from `rsvp@huntersue.com`. Verify the domain and enable production sending in the same AWS region as the stack. The HTML and text versions both direct families to enter their code to make changes.
 
 For attending families the receipt uses the party details from `data/event.json`. Add an optional `giftIdeas` string there for an email-only paragraph and run `npm run seed` to update the event. Leave the key out to omit gifts. Declines receive a shorter acknowledgment.
 

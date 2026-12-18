@@ -30,11 +30,6 @@
   </header>
 
   <main class="card">
-    <div id="preview-flag" class="preview-flag" hidden>
-      <strong>Preview · RSVPs here won’t be saved</strong>
-      <a href="?view=code">Enter your invite code to RSVP</a>
-    </div>
-
     <section id="loading" class="state">
       <p class="muted">Opening your invite…</p>
     </section>
@@ -46,7 +41,6 @@
                maxlength="6" placeholder="K7P2Q" aria-label="Invite code" required>
         <button type="submit">Go!</button>
       </form>
-      <a id="back-to-preview" href="./" hidden>Back to preview</a>
     </section>
 
     <section id="invite" class="state" hidden>
@@ -102,15 +96,12 @@
         </label>
 
         <button type="submit" id="submit-btn">Send RSVP</button>
-        <div id="preview-status" class="status no" role="status" hidden>
-          Preview only. No RSVP or email was sent. <a href="?view=code">Enter your invite code to RSVP.</a>
-        </div>
         <p id="form-error" class="error" hidden></p>
       </form>
     </section>
   </main>
 
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=code-required"></script>
 </body>
 </html>
