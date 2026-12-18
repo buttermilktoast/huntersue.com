@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 112">
+  <defs>
+    <g id="hunterLetters">
+      <path transform="translate(8 38) rotate(-14)" d="M0 0H20V23H37V-2H57V65H37V41H20V68H0Z"/>
+      <path transform="translate(76 21) rotate(-8)" d="M0 0H20V39Q20 50 29 50T38 39V0H58V40Q58 68 29 68T0 40Z"/>
+      <path transform="translate(144 11) rotate(-3)" d="M0 0H19L40 33V0H59V67H40L19 35V67H0Z"/>
+      <path transform="translate(213 8) rotate(3)" d="M0 0H60V19H41V67H19V19H0Z"/>
+      <path transform="translate(283 13) rotate(9)" d="M0 0H51V17H20V25H45V41H20V50H52V67H0Z"/>
+      <path transform="translate(351 25) rotate(14)" fill-rule="evenodd"
+        d="M0 0H29Q57 0 57 22Q57 37 43 42L62 65L39 69L20 44V67H0ZM20 16V30H27Q37 30 37 23T27 16Z"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round" paint-order="stroke">
+    <use href="#hunterLetters" y="5" stroke="#132e68" stroke-width="15" fill="#132e68"/>
+    <use href="#hunterLetters" stroke="#2057b3" stroke-width="13" fill="#ffda25"/>
+  </g>
+</svg>

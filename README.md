@@ -9,10 +9,12 @@ DynamoDB      →  guest list + RSVPs + party details
 ```
 
 Each invited kid gets a QR card with a short code (`huntersue.com/bday26/?c=K7P2Q`).
-The page only shows anything after a valid code, and the API **can't create new kids**:
+The API requires a valid code and **can't create new kids**.
 RSVPs only update rows you seeded. Siblings are allowed only on invites you mark `siblingsOk`.
 
-The guest list, party address and RSVPs live in DynamoDB, so nothing private is in this public repo.
+**Temporary public preview** — `/bday26/` shows a sample invite with the real party details and simulates RSVPs in the browser. Use `/bday26/?view=code` to see the code screen. Before sending invites, set `SHOW_PREVIEW` to false in `bday26/app.js` and delete `bday26/preview.js`.
+
+The guest list and saved RSVPs live in DynamoDB.
 (`data/guests.csv`, `data/event.json` and `out/` are git-ignored.)
 
 ## Setup (one time)
