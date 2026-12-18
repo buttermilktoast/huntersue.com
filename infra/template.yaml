@@ -96,27 +96,27 @@ Resources:
           const CODE = /^[A-Z2-9]{4,6}$/;
           const EMAIL = /^(?!\.)(?!.*\.\.)(?!.*\.@)[a-z0-9._+!#$%&'*=?^`{|}~-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
           const out = (s, b) => ({ statusCode: s, headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
-          const num = (v, max) => Math.max(0, Math.min(max, parseInt(v, 10) || 0));
+          const LEGACY_SIBLINGS = 3;
+          const isCount = v => Number.isSafeInteger(v) && v >= 0;
           const txt = (v, max) => String(v ?? "").trim().slice(0, max);
           const get = (code, abortSignal) => db.send(new GetCommand({ TableName: T, Key: { code } }), { abortSignal });
 
-          function receipt(r, event) {
-            const update = "https://huntersue.com/bday26/?view=code";
+          function receipt(code, r, event) {
+            const update = "https://huntersue.com/bday26/?c=" + encodeURIComponent(code);
             const title = r.going ? "You’re on Hunter’s team!" : "We’ll miss you, Trainer!";
             const intro = r.going
               ? "Your RSVP is confirmed. We can’t wait to celebrate Hunter’s 10th birthday with you!"
               : "Thanks for letting us know you can’t make it to Hunter’s 10th birthday. We’ve saved your response.";
             const rows = [];
             if (r.going) {
-              const plan = r.adults ? "A grown-up is staying" : "Drop-off";
               rows.push(["When", event.date], ["Time", event.time],
                 ["Where", event.place], ["Address", event.address],
-                ["Plan", plan + (r.siblings ? " · Siblings coming: " + r.siblings : "")],
+                ["Siblings coming", r.siblings],
                 ["Pickup", event.dropoff], ["Bring", event.bring], ["Questions", event.contact]);
             }
             const details = rows.filter(([, value]) => value);
             const gifts = r.going && event.giftIdeas;
-            const hint = "If plans change, use the code on your invite card.";
+            const hint = "Need to make a change? This link opens your family’s invite.";
             const text = [title, "", intro, "", ...details.map(([label, value]) => label + ": " + value),
               ...(gifts ? ["", gifts] : []), "", hint, "Update RSVP: " + update, "", "Mahalo,", "Hunter’s family"].join("\n");
 
@@ -161,8 +161,7 @@ Resources:
             };
           }
 
-          // Only send after the RSVP is saved. Never include
-          // the private invite code, guest name, phone or parent notes in the message.
+          // Only send after saving. Include the code only in the private update link.
           async function confirm(code, email, rsvp) {
             const signal = AbortSignal.timeout(4000);
             try {
@@ -183,7 +182,7 @@ Resources:
               await ses.send(new SendEmailCommand({
                 Source: "Hunter's Family <rsvp@huntersue.com>",
                 Destination: { ToAddresses: [email] },
-                Message: receipt(rsvp, event),
+                Message: receipt(code, rsvp, event),
               }), { abortSignal: signal });
               return "sent";
             } catch (err) {
@@ -201,10 +200,10 @@ Resources:
                 if (!CODE.test(c)) return out(400, { error: "bad_code" });
                 const [inv, ev] = await Promise.all([get(c), get("#EVENT")]);
                 if (!inv.Item) return out(404, { error: "not_found" });
-                const { kid, siblingsOk, rsvp } = inv.Item;
+                const { kid, maxAdults = 0, maxSiblings = inv.Item.siblingsOk === true ? LEGACY_SIBLINGS : 0, rsvp } = inv.Item;
                 const event = ev.Item?.details || null;
                 if (event) delete event.giftIdeas;
-                return out(200, { kid, hasEmail: !!inv.Item.receiptEmail, siblingsOk: !!siblingsOk, rsvp: rsvp || null, event });
+                return out(200, { kid, hasEmail: !!inv.Item.receiptEmail, maxAdults, maxSiblings, rsvp: rsvp || null, event });
               }
               if (method === "POST") {
                 let b;
@@ -218,17 +217,30 @@ Resources:
                 const going = b.going === true;
                 const rsvp = {
                   going,
-                  adults: going ? num(b.adults, 4) : 0,
-                  siblings: going ? num(b.siblings, 4) : 0,
+                  adults: going ? b.adults ?? 0 : 0,
+                  siblings: going ? b.siblings ?? 0 : 0,
                   parent: txt(b.parent, 60),
                   phone: txt(b.phone, 30),
                   note: txt(b.note, 300),
                   at: new Date().toISOString(),
                 };
-                // Code must already exist (no new kids), and siblings only where allowed.
+                if (!isCount(rsvp.adults) || !isCount(rsvp.siblings)) return out(400, { error: "bad_count" });
+                // Check the stored limits atomically, even if they changed since the page loaded.
                 let cond = "attribute_exists(#k)";
                 const vals = { ":r": rsvp };
-                if (rsvp.siblings > 0) { cond += " AND siblingsOk = :t"; vals[":t"] = true; }
+                if (rsvp.adults > 0) {
+                  cond += " AND maxAdults >= :adults";
+                  vals[":adults"] = rsvp.adults;
+                }
+                if (rsvp.siblings > 0) {
+                  vals[":siblings"] = rsvp.siblings;
+                  if (rsvp.siblings <= LEGACY_SIBLINGS) {
+                    cond += " AND (maxSiblings >= :siblings OR (attribute_not_exists(maxSiblings) AND siblingsOk = :yes))";
+                    vals[":yes"] = true;
+                  } else {
+                    cond += " AND maxSiblings >= :siblings";
+                  }
+                }
                 // Keep the receipt address private. Only an explicit opt-out clears it.
                 let update = "SET rsvp = :r";
                 if (email) {

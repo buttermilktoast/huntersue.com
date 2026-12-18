@@ -60,6 +60,15 @@
   const form = $("rsvp-form");
   const goingFields = $("going-fields");
 
+  function setOptions(select, max, label = String) {
+    $(select.name + "-field").hidden = !max;
+    for (let n = 0; n <= max; n++) select.add(new Option(label(n), String(n)));
+  }
+
+  function syncGoing() {
+    goingFields.hidden = form.going.value !== "yes" || (!invite.maxAdults && !invite.maxSiblings);
+  }
+
   function syncEmail() {
     const saved = !!invite.hasEmail;
     $("saved-email").hidden = !saved;
@@ -71,7 +80,7 @@
   }
 
   form.addEventListener("change", (e) => {
-    if (e.target.name === "going") goingFields.hidden = e.target.value !== "yes";
+    if (e.target.name === "going") syncGoing();
     if (e.target.name === "useSavedEmail") syncEmail();
   });
 
@@ -95,9 +104,10 @@
 
   function prefill(r) {
     form.going.value = r.going ? "yes" : "no";
-    goingFields.hidden = !r.going;
-    form.adults.value = String(r.adults ?? 0);
-    form.siblings.value = String(r.siblings ?? 0);
+    syncGoing();
+    // The host may have lowered a limit since the last RSVP.
+    form.adults.value = String(Math.min(r.adults ?? 0, invite.maxAdults));
+    form.siblings.value = String(Math.min(r.siblings ?? 0, invite.maxSiblings));
     for (const k of ["parent", "phone", "note"]) form[k].value = r[k] || "";
     $("submit-btn").textContent = "Update RSVP";
   }
@@ -110,8 +120,8 @@
     const going = form.going.value === "yes";
     const body = {
       c: code, going,
-      adults: Number(form.adults.value),
-      siblings: invite.siblingsOk ? Number(form.siblings.value) : 0,
+      adults: going ? Number(form.adults.value) : 0,
+      siblings: going ? Number(form.siblings.value) : 0,
       parent: form.parent.value,
       phone: form.phone.value,
       email: form.email.disabled ? "" : form.email.value.trim(),
@@ -150,7 +160,9 @@
   // ---- Boot ----
   function showInvite() {
     document.querySelectorAll(".kid").forEach((el) => (el.textContent = invite.kid));
-    $("siblings-field").hidden = !invite.siblingsOk;
+    setOptions(form.adults, invite.maxAdults, n =>
+      n === 0 ? "🚗 Dropping off" : `${n} grown-up${n === 1 ? "" : "s"} staying`);
+    setOptions(form.siblings, invite.maxSiblings);
     syncEmail();
     renderDetails(invite.event);
     if (invite.rsvp) { prefill(invite.rsvp); showStatus(invite.rsvp); }

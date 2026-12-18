@@ -1,4 +1,4 @@
-kid,siblingsOk,code,notes
-Kai,no,,classmate
-Leia,yes,,family friend — little brother welcome
-Noa,no,,basketball team
+kid,maxSiblings,maxAdults,code,notes
+Kai,0,0,,classmate
+Leia,1,2,,family friend — little brother welcome
+Noa,2,0,,basketball team

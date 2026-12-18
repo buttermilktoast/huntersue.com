@@ -51,5 +51,3 @@ export function writeCsv(path, rows, keys) {
   const lines = [keys.join(","), ...rows.map((r) => keys.map((k) => esc(r[k])).join(","))];
   writeFileSync(path, lines.join("\n") + "\n");
 }
-
-export const truthy = (v) => /^(y|yes|true|1|x)$/i.test(String(v || "").trim());

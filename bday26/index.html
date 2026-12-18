@@ -59,24 +59,17 @@
         </fieldset>
 
         <div id="going-fields" hidden>
-          <fieldset class="choice small">
-            <legend>Drop-off or staying?</legend>
-            <label class="pill"><input type="radio" name="adults" value="0" checked><span>🚗 Dropping off</span></label>
-            <label class="pill"><input type="radio" name="adults" value="1"><span>1 grown-up staying</span></label>
-            <p class="hint">It's a drop-off party, so you're free until pickup. We've got them!</p>
-          </fieldset>
+          <label id="adults-field" hidden>Drop-off or staying?
+            <select name="adults"></select>
+            <span class="hint">It's a drop-off party, so you're free until pickup. We've got them!</span>
+          </label>
 
           <label id="siblings-field" hidden>Siblings coming
-            <select name="siblings">
-              <option value="0" selected>0</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-            </select>
+            <select name="siblings"></select>
           </label>
         </div>
 
-        <label>Your name
+        <label>Parent’s name
           <input name="parent" maxlength="60" autocomplete="name" required>
         </label>
         <label>Phone (for pickup or changes)
@@ -102,6 +95,6 @@
   </main>
 
   <script src="config.js"></script>
-  <script src="app.js?v=code-required"></script>
+  <script src="app.js?v=guest-limits"></script>
 </body>
 </html>

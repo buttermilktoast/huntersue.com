@@ -10,7 +10,7 @@ DynamoDB      →  guest list + RSVPs + party details
 
 Each invited kid gets a QR card with a short code (`huntersue.com/bday26/?c=K7P2Q`).
 The API requires a valid code and **can't create new kids**.
-RSVPs only update rows you seeded. Siblings are allowed only on invites you mark `siblingsOk`.
+RSVPs only update rows you seeded. Each invite sets how many siblings can come and how many grown-ups can stay.
 
 Visitors to `/bday26/` enter their invite code to see the party details and RSVP. QR links include the code and open the invite directly.
 
@@ -50,7 +50,8 @@ open out/cards.html                            # print it (2 cards per row)
 ```
 
 - Re-run `npm run seed` anytime. Existing codes and RSVPs are kept, and new rows get new codes.
-- Fix a name or flip `siblingsOk` in the CSV and re-seed. The kid keeps the same code.
+- Set `maxSiblings` and `maxAdults` in the CSV to whole numbers. A blank or zero hides that question. For example, `1,0` allows one sibling and assumes drop-off. Re-seed to change limits without changing the code.
+- Older guest lists convert `siblingsOk=yes` to three siblings (the previous menu maximum) and `no` to zero. Grown-ups default to zero. Run `npm run cards` to review the converted CSV before seeding. Existing table rows use the same defaults until re-seeded.
 - Change party details in `event.json` and re-seed. The page updates instantly.
 - `npm run cards` makes codes and cards without touching AWS.
 
@@ -58,7 +59,7 @@ open out/cards.html                            # print it (2 cards per row)
 
 Families can enter an optional email address to receive confirmations of their RSVP and changes, including declines. The saved address stays on the invite in DynamoDB. The page shows a checkbox to reuse it. Uncheck it to replace the address or clear it by leaving the field blank when saving. The guest export excludes these addresses.
 
-The Lambda sends through SES from `rsvp@huntersue.com`. Verify the domain and enable production sending in the same AWS region as the stack. The HTML and text versions both direct families to enter their code to make changes.
+The Lambda sends through SES from `rsvp@huntersue.com`. Verify the domain and enable production sending in the same AWS region as the stack. Both HTML and text emails include the invite code in the Update RSVP link. Anyone with the link can view and change that family's RSVP.
 
 For attending families the receipt uses the party details from `data/event.json`. Add an optional `giftIdeas` string there for an email-only paragraph and run `npm run seed` to update the event. Leave the key out to omit gifts. Declines receive a shorter acknowledgment.
 

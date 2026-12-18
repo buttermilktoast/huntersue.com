@@ -23,8 +23,18 @@ function setup({ rejectSave, limit, failMail } = {}) {
     }
     const values = input.ExpressionAttributeValues;
     if (values[":r"]) {
-      assert.match(input.ConditionExpression, /attribute_exists/);
+      const condition = input.ConditionExpression;
+      assert.match(condition, /attribute_exists\(#k\)/);
       if (rejectSave) conditional();
+      for (const [field, max] of [["adults", "maxAdults"], ["siblings", "maxSiblings"]]) {
+        const count = values[":r"][field];
+        if (!count) continue;
+        assert.ok(condition.includes(`${max} >= :${field}`));
+        assert.equal(values[":" + field], count);
+        const legacy = field === "siblings" && condition.includes("attribute_not_exists(maxSiblings) AND siblingsOk = :yes")
+          && invite.maxSiblings === undefined && values[":yes"] === true && invite.siblingsOk === true;
+        if (!legacy && !(invite[max] >= count)) conditional();
+      }
       invite.rsvp = values[":r"];
       if (values[":email"]) invite.receiptEmail = values[":email"];
       if (input.UpdateExpression.includes("REMOVE receiptEmail")) delete invite.receiptEmail;
@@ -70,8 +80,9 @@ test("optional address, invalid input and rejected saves never send", async () =
 });
 
 test("opt-in, private saved address, attendance change, replacement and opt-out", async () => {
-  const { request, sent } = setup();
-  const saved = await request({ email });
+  const { request, sent, invite } = setup();
+  invite.maxSiblings = 2;
+  const saved = await request({ email, siblings: 2 });
   assert.equal(saved.confirmation, "sent");
   const loaded = await request();
   assert.equal(loaded.hasEmail, true);
@@ -83,17 +94,67 @@ test("opt-in, private saved address, attendance change, replacement and opt-out"
   assert.match(yes.Html.Data, /&lt;fictional gift&gt;/);
   assert.match(yes.Text.Data, /A & B/);
   for (const version of ["Html", "Text"]) {
-    assert.match(yes[version].Data, /Update RSVP/);
-    assert.doesNotMatch(yes[version].Data, /ABCD2|Test Kid|Private note/);
+    assert.match(yes[version].Data, /Siblings coming/);
     const no = sent[1].Message.Body[version].Data;
     assert.match(no, /can’t make it/);
     assert.doesNotMatch(no, /Wednesday|fictional gift/);
+    for (const body of [yes[version].Data, no]) {
+      const link = "https://huntersue.com/bday26/?c=ABCD2";
+      assert.ok(body.includes(version === "Html" ? `href="${link}"` : "Update RSVP: " + link));
+      assert.doesNotMatch(body.replace(link, ""), /ABCD2|Test Kid|Private note|\bPlan\b|invite card|view=code/);
+    }
   }
   await request({ email: "new@example.com" });
   assert.equal(sent[2].Destination.ToAddresses[0], "new@example.com");
   assert.equal((await request({ clearEmail: true })).hasEmail, false);
   await request({ going: false });
   assert.equal(sent.length, 3);
+});
+
+test("invite limits apply independently, including after a change and on declines", async () => {
+  const { request, sent, invite } = setup();
+  Object.assign(invite, { maxAdults: 2, maxSiblings: 5 });
+  const loaded = await request();
+  assert.equal(loaded.maxAdults, 2);
+  assert.equal(loaded.maxSiblings, 5);
+  const saved = await request({ adults: 2, siblings: 5 });
+  assert.equal(saved.rsvp.adults, 2);
+  assert.equal(saved.rsvp.siblings, 5);
+  for (const counts of [{ adults: 3 }, { siblings: 6 }]) {
+    assert.equal((await request({ email, ...counts })).status, 403);
+  }
+  invite.maxAdults = invite.maxSiblings = 0;
+  assert.equal((await request({ adults: 1 })).status, 403);
+  assert.equal((await request({ siblings: 1 })).status, 403);
+  assert.equal(invite.rsvp.siblings, 5);
+  assert.equal(sent.length, 0);
+  const declined = await request({ going: false, adults: 2, siblings: 5 });
+  assert.equal(declined.rsvp.adults, 0);
+  assert.equal(declined.rsvp.siblings, 0);
+});
+
+test("legacy sibling permissions apply only until a numeric limit is set", async () => {
+  const { request, invite } = setup();
+  assert.equal((await request()).maxAdults, 0);
+  assert.equal((await request()).maxSiblings, 0);
+  assert.equal((await request({ siblings: 1 })).status, 403);
+  invite.siblingsOk = true;
+  assert.equal((await request()).maxSiblings, 3);
+  assert.equal((await request({ siblings: 3 })).status, 200);
+  assert.equal((await request({ siblings: 4 })).status, 403);
+  invite.maxSiblings = 0;
+  assert.equal((await request()).maxSiblings, 0);
+  assert.equal((await request({ siblings: 1 })).status, 403);
+});
+
+test("invalid guest counts never save or trigger email", async () => {
+  const { request, sent, invite } = setup();
+  for (const value of [-1, 1.5, "2", true]) {
+    assert.equal((await request({ email, adults: value })).status, 400);
+    assert.equal((await request({ email, siblings: value })).status, 400);
+  }
+  assert.equal(invite.rsvp, undefined);
+  assert.equal(sent.length, 0);
 });
 
 test("mail errors and rate limits do not roll back the RSVP", async () => {

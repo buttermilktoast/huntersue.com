@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { randomInt } from "node:crypto";
 import QRCode from "qrcode";
 import { PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { db, tableName, readCsv, writeCsv, truthy, SITE } from "./lib.mjs";
+import { db, tableName, readCsv, writeCsv, SITE } from "./lib.mjs";
 
 const DRY = process.argv.includes("--dry");
 const GUESTS = "data/guests.csv";
@@ -32,23 +32,34 @@ const newCode = () => {
   return c;
 };
 
+function limit(value, field, kid) {
+  if (!value) return 0;
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) {
+    throw new Error(`${kid}: ${field} must be a non-negative whole number.`);
+  }
+  return Number(value);
+}
+
 for (const g of guests) {
   g.code = (g.code || newCode()).toUpperCase();
-  g.siblingsOk = truthy(g.siblingsOk) ? "yes" : "no";
+  // Legacy "yes" invites offered up to three siblings.
+  const legacyMax = /^(y|yes|true|1|x)$/i.test(g.siblingsOk) ? "3" : "0";
+  g.maxSiblings = limit(g.maxSiblings ?? legacyMax, "maxSiblings", g.kid);
+  g.maxAdults = limit(g.maxAdults, "maxAdults", g.kid);
 }
-writeCsv(GUESTS, guests, ["kid", "siblingsOk", "code", "notes"]);
+writeCsv(GUESTS, guests, ["kid", "maxSiblings", "maxAdults", "code", "notes"]);
 console.log(`📝 ${guests.length} guests, codes saved back to ${GUESTS}`);
 
 // ---- DynamoDB ----
 if (!DRY) {
   const T = await tableName();
   for (const g of guests) {
-    // SET only name + sibling flag, so any existing RSVP is untouched.
+    // Update only the name and limits, preserving any existing RSVP.
     await db.send(new UpdateCommand({
       TableName: T,
       Key: { code: g.code },
-      UpdateExpression: "SET kid = :k, siblingsOk = :s",
-      ExpressionAttributeValues: { ":k": g.kid, ":s": g.siblingsOk === "yes" },
+      UpdateExpression: "SET kid = :k, maxSiblings = :s, maxAdults = :a REMOVE siblingsOk",
+      ExpressionAttributeValues: { ":k": g.kid, ":s": g.maxSiblings, ":a": g.maxAdults },
     }));
   }
   if (existsSync(EVENT)) {
