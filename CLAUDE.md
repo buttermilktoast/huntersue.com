@@ -14,6 +14,7 @@ The site has no build step or bundler. Run `node --test` for offline Lambda test
 npm install
 npm run serve      # static server at http://localhost:8080 (open /bday26/?c=CODE)
 npm run cards      # seed --dry: assign codes + build QR cards in out/, no AWS
+node scripts/cards.mjs  # rebuild out/cards.html + cards.pdf from existing codes
 npm run seed       # upsert guests + #EVENT row into DynamoDB, then build cards
 npm run rsvps      # scan table, print summary, write out/rsvps.csv
 npm run deploy     # aws cloudformation deploy + rewrite bday26/config.js
@@ -46,6 +47,10 @@ npm run teardown   # interactive; deletes the stack and ALL RSVP data
 The header in `bday26/index.html` uses `hunter.svg` for the lettering and `birthday-team.svg` for Bagon and Pikachu.
 
 `/bday26/` shows the code form. QR cards and private email update links use `?c=CODE` to look up the invite directly through the API.
+
+## Printed cards
+
+`scripts/cards.mjs` lays out 2.5" × 3.5" trading-card-style invites, nine per Letter sheet with no gaps and with crop marks, and prints `out/cards.pdf` with headless Chrome when it can find Chrome. A card shows the guest name, QR code, typed code and site URL. From `event.json` it shows only `date`, `time` and `rsvpBy`, never the address.
 
 ## Things that must stay in sync
 
