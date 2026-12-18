@@ -60,6 +60,12 @@ Resources:
                 Action: [dynamodb:GetItem, dynamodb:UpdateItem]
                 Resource: !GetAtt Table.Arn
               - Effect: Allow
+                Action: ses:SendEmail
+                Resource: !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/huntersue.com'
+                Condition:
+                  StringEquals:
+                    ses:FromAddress: rsvp@huntersue.com
+              - Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
                 Resource: !GetAtt LogGroup.Arn
 
@@ -71,7 +77,7 @@ Resources:
       Handler: index.handler
       Role: !GetAtt Role.Arn
       MemorySize: 256
-      Timeout: 5
+      Timeout: 12
       ReservedConcurrentExecutions:
         !If [CapConcurrency, !Ref ReservedConcurrency, !Ref AWS::NoValue]
       LoggingConfig:
@@ -83,13 +89,109 @@ Resources:
         ZipFile: |
           const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
           const { DynamoDBDocumentClient, GetCommand, UpdateCommand } = require("@aws-sdk/lib-dynamodb");
+          const { SESClient, SendEmailCommand } = require("@aws-sdk/client-ses");
           const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+          const ses = new SESClient({ maxAttempts: 1 });
           const T = process.env.TABLE;
           const CODE = /^[A-Z2-9]{4,6}$/;
+          const EMAIL = /^(?!\.)(?!.*\.\.)(?!.*\.@)[a-z0-9._+!#$%&'*=?^`{|}~-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
           const out = (s, b) => ({ statusCode: s, headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
           const num = (v, max) => Math.max(0, Math.min(max, parseInt(v, 10) || 0));
           const txt = (v, max) => String(v ?? "").trim().slice(0, max);
-          const get = (code) => db.send(new GetCommand({ TableName: T, Key: { code } }));
+          const get = (code, abortSignal) => db.send(new GetCommand({ TableName: T, Key: { code } }), { abortSignal });
+
+          function receipt(r, event) {
+            const update = "https://huntersue.com/bday26/?view=code";
+            const title = r.going ? "You’re on Hunter’s team!" : "We’ll miss you, Trainer!";
+            const intro = r.going
+              ? "Your RSVP is confirmed. We can’t wait to celebrate Hunter’s 10th birthday with you!"
+              : "Thanks for letting us know you can’t make it to Hunter’s 10th birthday. We’ve saved your response.";
+            const rows = [];
+            if (r.going) {
+              const plan = r.adults ? "A grown-up is staying" : "Drop-off";
+              rows.push(["When", event.date], ["Time", event.time],
+                ["Where", event.place], ["Address", event.address],
+                ["Plan", plan + (r.siblings ? " · Siblings coming: " + r.siblings : "")],
+                ["Pickup", event.dropoff], ["Bring", event.bring], ["Questions", event.contact]);
+            }
+            const details = rows.filter(([, value]) => value);
+            const gifts = r.going && event.giftIdeas;
+            const hint = "If plans change, use the code on your invite card.";
+            const text = [title, "", intro, "", ...details.map(([label, value]) => label + ": " + value),
+              ...(gifts ? ["", gifts] : []), "", hint, "Update RSVP: " + update, "", "Mahalo,", "Hunter’s family"].join("\n");
+
+            const esc = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+              .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+            const table = details.map(([label, value]) => {
+              const map = label === "Address" && /^https:\/\//i.test(event.mapUrl);
+              const content = map ? `<a style="color:#1c50a1" href="${esc(event.mapUrl)}">${esc(value)}</a>` : esc(value);
+              return `<tr>
+                <th scope="row" align="left" valign="top" style="padding:6px 10px 6px 0;color:#1c50a1;font-size:14px">${label}</th>
+                <td valign="top" style="padding:6px 0">${content}</td>
+              </tr>`;
+            }).join("");
+            const html = `<!doctype html>
+            <html lang="en"><head><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title></head>
+            <body style="margin:0;background:#eaf6ff">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#eaf6ff">
+              <tr><td align="center" style="padding:20px 10px">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff"
+                style="max-width:560px;border:3px solid #142e59;border-radius:22px;overflow:hidden;font:16px/1.45 Arial,sans-serif;color:#142e59">
+                <tr><td bgcolor="#9de7ff" align="center" style="border-bottom:5px solid #ffda25">
+                  <img src="https://huntersue.com/bday26/email-banner.png" alt="Hunter turns 10!" width="554" style="display:block;width:100%;max-width:554px;height:auto">
+                </td></tr>
+                <tr><td align="center" style="padding:24px 18px">
+                  <div style="font-size:12px;letter-spacing:2px;font-weight:bold;color:#b81931">★ ${r.going ? "RSVP CONFIRMED" : "UNABLE TO ATTEND"} ★</div>
+                  <h1 style="margin:6px 0 10px;font-size:26px;line-height:1.2">${title}</h1>
+                  <p style="margin:0 0 18px">${intro}</p>
+                  ${table ? `<table cellpadding="0" cellspacing="0" width="100%" bgcolor="#eff7ff" style="color:#142e59;font:15px/1.45 Arial,sans-serif;padding:10px 14px;border-radius:14px">${table}</table>` : ""}
+                  ${gifts ? `<p style="margin:16px 0">${esc(gifts)}</p>` : ""}
+                  <p style="margin:20px 0 12px;font-size:14px">${hint}</p>
+                  <a href="${update}" style="display:inline-block;padding:11px 30px;border:3px solid #142e59;border-radius:32px;background:#d71c36;color:white;text-decoration:none;font-size:17px;font-weight:bold">Update RSVP</a>
+                  <p style="margin:20px 0 0">Mahalo,<br><strong>Hunter’s family</strong></p>
+                </td></tr>
+              </table>
+              </td></tr>
+            </table></body></html>`;
+            const utf8 = Data => ({ Charset: "UTF-8", Data });
+            return {
+              Subject: utf8(r.going ? "Your RSVP for Hunter’s 10th birthday" : "RSVP confirmed — unable to attend Hunter’s birthday"),
+              Body: { Text: utf8(text), Html: utf8(html) },
+            };
+          }
+
+          // Only send after the RSVP is saved. Never include
+          // the private invite code, guest name, phone or parent notes in the message.
+          async function confirm(code, email, rsvp) {
+            const signal = AbortSignal.timeout(4000);
+            try {
+              // Atomically limit duplicate submissions and abuse of a valid code.
+              const now = Date.now();
+              await db.send(new UpdateCommand({
+                TableName: T, Key: { code },
+                UpdateExpression: "SET nextReceipt = :next, lastGoing = :going ADD receiptCount :one",
+                ConditionExpression: [
+                  "rsvp.#at = :at",
+                  "(attribute_not_exists(nextReceipt) OR nextReceipt <= :now OR lastGoing <> :going)",
+                  "(attribute_not_exists(receiptCount) OR receiptCount < :max)",
+                ].join(" AND "),
+                ExpressionAttributeNames: { "#at": "at" },
+                ExpressionAttributeValues: { ":at": rsvp.at, ":going": rsvp.going, ":next": now + 60000, ":now": now, ":max": 10, ":one": 1 },
+              }), { abortSignal: signal });
+              const event = rsvp.going ? (await get("#EVENT", signal)).Item?.details || {} : {};
+              await ses.send(new SendEmailCommand({
+                Source: "Hunter's Family <rsvp@huntersue.com>",
+                Destination: { ToAddresses: [email] },
+                Message: receipt(rsvp, event),
+              }), { abortSignal: signal });
+              return "sent";
+            } catch (err) {
+              if (err.name === "ConditionalCheckFailedException") return "limited";
+              console.warn("RSVP confirmation failed", err.name);
+              return "failed";
+            }
+          }
 
           exports.handler = async (e) => {
             const method = e.requestContext?.http?.method;
@@ -100,14 +202,19 @@ Resources:
                 const [inv, ev] = await Promise.all([get(c), get("#EVENT")]);
                 if (!inv.Item) return out(404, { error: "not_found" });
                 const { kid, siblingsOk, rsvp } = inv.Item;
-                return out(200, { kid, siblingsOk: !!siblingsOk, rsvp: rsvp || null, event: ev.Item?.details || null });
+                const event = ev.Item?.details || null;
+                if (event) delete event.giftIdeas;
+                return out(200, { kid, hasEmail: !!inv.Item.receiptEmail, siblingsOk: !!siblingsOk, rsvp: rsvp || null, event });
               }
               if (method === "POST") {
                 let b;
                 try { b = JSON.parse(e.isBase64Encoded ? Buffer.from(e.body || "", "base64").toString() : e.body || "{}"); }
                 catch { return out(400, { error: "bad_json" }); }
-                const c = txt(b.c, 6).toUpperCase();
+                const c = String(b?.c ?? "").trim().toUpperCase();
                 if (!CODE.test(c)) return out(400, { error: "bad_code" });
+                if (b.email != null && typeof b.email !== "string") return out(400, { error: "bad_email" });
+                const email = (b.email || "").trim();
+                if (email && (email.length > 254 || !EMAIL.test(email))) return out(400, { error: "bad_email" });
                 const going = b.going === true;
                 const rsvp = {
                   going,
@@ -122,19 +229,30 @@ Resources:
                 let cond = "attribute_exists(#k)";
                 const vals = { ":r": rsvp };
                 if (rsvp.siblings > 0) { cond += " AND siblingsOk = :t"; vals[":t"] = true; }
-                await db.send(new UpdateCommand({
+                // Keep the receipt address private. Only an explicit opt-out clears it.
+                let update = "SET rsvp = :r";
+                if (email) {
+                  update += ", receiptEmail = :email";
+                  vals[":email"] = email;
+                } else if (b.clearEmail === true) {
+                  update += " REMOVE receiptEmail";
+                }
+                const { Attributes } = await db.send(new UpdateCommand({
                   TableName: T, Key: { code: c },
-                  UpdateExpression: "SET rsvp = :r",
+                  UpdateExpression: update,
+                  ReturnValues: "ALL_NEW",
                   ConditionExpression: cond,
                   ExpressionAttributeNames: { "#k": "code" },
                   ExpressionAttributeValues: vals,
                 }));
-                return out(200, { ok: true, rsvp });
+                const recipient = Attributes.receiptEmail;
+                const confirmation = recipient ? await confirm(c, recipient, rsvp) : undefined;
+                return out(200, { ok: true, rsvp, hasEmail: !!recipient, confirmation });
               }
               return out(405, { error: "method_not_allowed" });
             } catch (err) {
               if (err.name === "ConditionalCheckFailedException") return out(403, { error: "not_allowed" });
-              console.error(err);
+              console.error("RSVP request failed", err.name);
               return out(500, { error: "server_error" });
             }
           };

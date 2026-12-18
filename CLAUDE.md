@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A public GitHub Pages site (custom domain via `CNAME`) that hosts a kid's birthday invite at `/bday26/`. The root `index.html` just redirects there. A small AWS backend (one CloudFormation stack: DynamoDB table + Lambda Function URL) checks invite codes and stores RSVPs.
 
-There is no build step, bundler, linter, or test suite. The page is plain HTML/CSS/vanilla JS served as-is; `scripts/*.mjs` are Node ESM scripts run locally with the user's AWS credentials.
+The site has no build step or bundler. Run `node --test` for offline Lambda tests. The page is plain HTML/CSS/vanilla JS served as-is; `scripts/*.mjs` are Node ESM scripts run locally with the user's AWS credentials.
 
 ## Commands
 
@@ -24,18 +24,19 @@ npm run teardown   # interactive; deletes the stack and ALL RSVP data
 
 ## Architecture
 
-**Request flow:** `bday26/index.html` loads `config.js` (sets `window.RSVP_API`) then `app.js`. `app.js` reads `?c=CODE`, calls `GET {API}?c=CODE`, and gets back `{kid, siblingsOk, rsvp, event}`. The form `POST`s JSON `{c, going, adults, siblings, parent, phone, note}` to the same URL. The page shows three mutually exclusive sections (`loading` / `enter` / `invite`).
+**Request flow:** `bday26/index.html` loads `config.js` (sets `window.RSVP_API`) then `app.js`. `app.js` reads `?c=CODE`, calls `GET {API}?c=CODE`, and gets back `{kid, siblingsOk, rsvp, hasEmail, event}`. The form `POST`s JSON `{c, going, adults, siblings, parent, phone, email, clearEmail, note}` to the same URL. The page shows three mutually exclusive sections (`loading` / `enter` / `invite`).
 
 **The Lambda lives inline in `infra/template.yaml`** (`Code.ZipFile`, CommonJS, using the AWS SDK bundled in the `nodejs22.x` runtime). To change API behavior, edit the template and run `npm run deploy`. There is no separate handler file.
 
 **`bday26/config.js` is generated** by `scripts/deploy.sh` from the stack's `ApiUrl` output and must be committed so Pages serves it. The checked-in placeholder `"REPLACE_ME"` makes the page say RSVPs aren't open yet.
 
-**Data model:** one DynamoDB table keyed by `code`. Each invite row is `{code, kid, siblingsOk, rsvp?}`. A special row `code = "#EVENT"` holds `details` (party date, address, etc.), which the GET handler returns alongside the invite. `export.mjs` filters that row out.
+**Data model:** one DynamoDB table keyed by `code`. Each invite row is `{code, kid, siblingsOk, rsvp?, receiptEmail?, nextReceipt?, lastGoing?, receiptCount?}`. A special row `code = "#EVENT"` holds `details` (party date, address, etc.), which the GET handler returns alongside the invite. `export.mjs` filters that row out.
 
 **Privacy / security model.** Keep these invariants when changing things:
 - The repo is public. Guest names, party address and RSVPs live only in DynamoDB and in git-ignored local files (`data/guests.csv`, `data/event.json`, `out/`). Event details reach the page only through the API after a valid code. Never hardcode them in HTML/JS.
 - The API can't create invites: the POST uses `ConditionExpression: attribute_exists(code)`. Siblings > 0 is accepted only when the row has `siblingsOk = true`. Conditional failures return 403.
 - The Lambda's IAM role allows only `GetItem`/`UpdateItem` on the table, so no Scan/Put from the public endpoint.
+- SES sends only from `rsvp@huntersue.com` after a valid RSVP. Never return the saved email address in API responses or include it in CSV exports. Optional `details.giftIdeas` belongs only in the attending email.
 - `app.js` builds DOM with `textContent`; `mapUrl` is linked only if it starts with `https://`.
 
 **Seeding (`scripts/seed.mjs`)** can be re-run safely. It writes generated codes back into `data/guests.csv`, then uses `UpdateItem SET kid, siblingsOk` so existing `rsvp` attributes survive. `#EVENT` is overwritten with `PutCommand` from `data/event.json`. `scripts/lib.mjs` finds the table name from the CloudFormation stack output and has a small hand-rolled CSV reader/writer (no CSV dependency).

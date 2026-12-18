@@ -63,11 +63,23 @@
   const form = $("rsvp-form");
   const goingFields = $("going-fields");
 
+  function syncEmail() {
+    const saved = !!invite.hasEmail;
+    $("saved-email").hidden = !saved;
+    form.email.disabled = saved && form.useSavedEmail.checked;
+    $("email-field").hidden = form.email.disabled;
+    $("email-hint").textContent = saved
+      ? "Enter a new address or leave blank to remove the saved address when you update."
+      : preview ? "Preview only. No email will be sent."
+      : "We’ll save this address to confirm your RSVP and any changes.";
+  }
+
   form.addEventListener("change", (e) => {
     if (e.target.name === "going") goingFields.hidden = e.target.value !== "yes";
+    if (e.target.name === "useSavedEmail") syncEmail();
   });
 
-  function showStatus(r) {
+  function showStatus(r, confirmation) {
     const el = $("status");
     el.hidden = false;
     el.classList.toggle("no", !r.going);
@@ -80,6 +92,9 @@
     } else {
       el.textContent = `We'll miss you, Trainer! Updated ${when}. If plans change, update it below.`;
     }
+    if (confirmation === "sent") el.textContent += " Check your inbox for a confirmation.";
+    if (confirmation === "limited") el.textContent += " Your RSVP is saved. We skipped a repeat email.";
+    if (confirmation === "failed") el.textContent += " Your RSVP is saved, but we couldn't send the confirmation email.";
   }
 
   function prefill(r) {
@@ -108,6 +123,8 @@
       siblings: invite.siblingsOk ? Number(form.siblings.value) : 0,
       parent: form.parent.value,
       phone: form.phone.value,
+      email: form.email.disabled ? "" : form.email.value.trim(),
+      clearEmail: !!invite.hasEmail && !form.useSavedEmail.checked && !form.email.value.trim(),
       note: form.note.value,
     };
     try {
@@ -116,9 +133,19 @@
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error(res.status);
-      const { rsvp } = await res.json();
-      showStatus(rsvp);
+      const { rsvp, hasEmail, confirmation, error } = await res.json();
+      if (error === "bad_email") {
+        err.hidden = false;
+        err.textContent = "Check your email address or leave it blank to RSVP without a confirmation.";
+        form.email.focus();
+        return;
+      }
+      if (!res.ok || !rsvp) throw new Error(res.status);
+      invite.hasEmail = hasEmail;
+      form.email.value = "";
+      form.useSavedEmail.checked = true;
+      syncEmail();
+      showStatus(rsvp, confirmation);
       prefill(rsvp);
       $("status").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch {
@@ -133,6 +160,7 @@
   function showInvite() {
     document.querySelectorAll(".kid").forEach((el) => (el.textContent = invite.kid));
     $("siblings-field").hidden = !invite.siblingsOk;
+    syncEmail();
     renderDetails(invite.event);
     if (invite.rsvp) { prefill(invite.rsvp); showStatus(invite.rsvp); }
     show("invite");

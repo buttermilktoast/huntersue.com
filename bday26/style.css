@@ -67,6 +67,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .pill input:checked + span { border-color: var(--accent); background: var(--pill-on, #fff4ee); }
 .pill input:focus-visible + span { outline: 3px solid var(--accent2, var(--accent)); outline-offset: 2px; }
 #going-fields { display: grid; gap: 14px; }
+#saved-email { display: flex; align-items: center; gap: 10px; }
+#saved-email input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent); }
 #going-fields .choice.small legend { font-size: 1em; margin-bottom: 8px; }
 #going-fields .choice.small .pill span { min-height: 46px; font-size: .92em; }
 .hint { grid-column: 1 / -1; margin: 0; font-size: .85em; opacity: .7; }

@@ -88,13 +88,22 @@
         <label>Phone (for pickup or changes)
           <input name="phone" type="tel" maxlength="30" autocomplete="tel">
         </label>
+        <label id="saved-email" hidden>
+          <input type="checkbox" name="useSavedEmail" checked>
+          Send confirmations to my saved email
+        </label>
+        <label id="email-field">Email for confirmation (optional)
+          <input name="email" type="email" maxlength="254" autocomplete="email"
+                 autocapitalize="none" spellcheck="false" placeholder="you@example.com">
+          <span id="email-hint" class="hint">We’ll use this address for your RSVP and any changes.</span>
+        </label>
         <label>Note for Hunter's family
           <textarea name="note" maxlength="300" rows="2" placeholder="Optional"></textarea>
         </label>
 
         <button type="submit" id="submit-btn">Send RSVP</button>
         <div id="preview-status" class="status no" role="status" hidden>
-          Preview only. No RSVP was sent. <a href="?view=code">Enter your invite code to RSVP.</a>
+          Preview only. No RSVP or email was sent. <a href="?view=code">Enter your invite code to RSVP.</a>
         </div>
         <p id="form-error" class="error" hidden></p>
       </form>

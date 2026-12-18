@@ -54,6 +54,16 @@ open out/cards.html                            # print it (2 cards per row)
 - Change party details in `event.json` and re-seed. The page updates instantly.
 - `npm run cards` makes codes and cards without touching AWS.
 
+## Email confirmations
+
+Families can enter an optional email address to receive confirmations of their RSVP and changes, including declines. The saved address stays on the invite in DynamoDB. The page shows a checkbox to reuse it. Uncheck it to replace the address or clear it by leaving the field blank when saving. The guest export excludes these addresses.
+
+The Lambda sends through SES from `rsvp@huntersue.com`. Verify the domain and enable production sending in the same AWS region as the stack. The HTML and text versions both direct families to enter their code to make changes. The public preview sends nothing.
+
+For attending families the receipt uses the party details from `data/event.json`. Add an optional `giftIdeas` string there for an email-only paragraph and run `npm run seed` to update the event. Leave the key out to omit gifts. Declines receive a shorter acknowledgment.
+
+The RSVP saves before the send attempt. A one-minute cooldown limits repeated emails for the same attendance choice. Switching between attending and declining bypasses the cooldown. Each invite allows up to ten send attempts. Run `node --test` for local tests with simulated DynamoDB and SES.
+
 ## Who's coming
 
 ```bash
