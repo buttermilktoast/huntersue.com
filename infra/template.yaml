@@ -115,7 +115,6 @@ Resources:
                   siblings: going ? num(b.siblings, 4) : 0,
                   parent: txt(b.parent, 60),
                   phone: txt(b.phone, 30),
-                  allergies: txt(b.allergies, 300),
                   note: txt(b.note, 300),
                   at: new Date().toISOString(),
                 };

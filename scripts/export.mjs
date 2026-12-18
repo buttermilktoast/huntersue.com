@@ -25,7 +25,6 @@ const rows = items
       siblings: r.siblings ?? "",
       parent: r.parent ?? "",
       phone: r.phone ?? "",
-      allergies: r.allergies ?? "",
       note: r.note ?? "",
       updated: r.at ? new Date(r.at).toLocaleString() : "",
     };
@@ -35,14 +34,13 @@ const rows = items
 const yes = rows.filter((r) => r.status === "YES");
 const sum = (k) => yes.reduce((n, r) => n + (Number(r[k]) || 0), 0);
 
-console.table(rows.map(({ kid, status, adults, siblings, parent, allergies }) => ({ kid, status, adults, siblings, parent, allergies })));
+console.table(rows.map(({ kid, status, adults, siblings, parent }) => ({ kid, status, adults, siblings, parent })));
 console.log(`
 Invited:   ${rows.length}
 Replied:   ${rows.filter((r) => r.status !== "—").length}
 Coming:    ${yes.length} kids + ${sum("siblings")} siblings + ${sum("adults")} adults
-           = ${yes.length + sum("siblings")} kids total (plus Hunter!)
-Allergies: ${yes.filter((r) => r.allergies).map((r) => `${r.kid} (${r.allergies})`).join("; ") || "none"}`);
+           = ${yes.length + sum("siblings")} kids total (plus Hunter!)`);
 
 mkdirSync("out", { recursive: true });
-writeCsv("out/rsvps.csv", rows, ["kid", "code", "status", "adults", "siblings", "parent", "phone", "allergies", "note", "updated"]);
+writeCsv("out/rsvps.csv", rows, ["kid", "code", "status", "adults", "siblings", "parent", "phone", "note", "updated"]);
 console.log("\n💾 Saved out/rsvps.csv");

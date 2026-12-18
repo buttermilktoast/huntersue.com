@@ -87,7 +87,7 @@
     goingFields.hidden = !r.going;
     form.adults.value = String(r.adults ?? 0);
     form.siblings.value = String(r.siblings ?? 0);
-    for (const k of ["allergies", "parent", "phone", "note"]) form[k].value = r[k] || "";
+    for (const k of ["parent", "phone", "note"]) form[k].value = r[k] || "";
     $("submit-btn").textContent = "Update RSVP";
   }
 
@@ -106,7 +106,6 @@
       c: code, going,
       adults: Number(form.adults.value),
       siblings: invite.siblingsOk ? Number(form.siblings.value) : 0,
-      allergies: form.allergies.value,
       parent: form.parent.value,
       phone: form.phone.value,
       note: form.note.value,

@@ -12,7 +12,7 @@ Each invited kid gets a QR card with a short code (`huntersue.com/bday26/?c=K7P2
 The API requires a valid code and **can't create new kids**.
 RSVPs only update rows you seeded. Siblings are allowed only on invites you mark `siblingsOk`.
 
-**Temporary public preview** — `/bday26/` shows a sample invite with the real party details and simulates RSVPs in the browser. Use `/bday26/?view=code` to see the code screen. Before sending invites, set `SHOW_PREVIEW` to false in `bday26/app.js` and delete `bday26/preview.js`.
+**Temporary public preview** — `/bday26/` shows a sample invite with the real party details and lets you try the form without saving an RSVP. Use `/bday26/?view=code` to see the code screen. Before sending invites, set `SHOW_PREVIEW` to false in `bday26/app.js` and delete `bday26/preview.js`.
 
 The guest list and saved RSVPs live in DynamoDB.
 (`data/guests.csv`, `data/event.json` and `out/` are git-ignored.)
@@ -57,7 +57,7 @@ open out/cards.html                            # print it (2 cards per row)
 ## Who's coming
 
 ```bash
-npm run rsvps     # table + totals + allergies, saves out/rsvps.csv
+npm run rsvps     # table + totals, saves out/rsvps.csv
 ```
 
 ## Test locally
