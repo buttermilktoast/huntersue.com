@@ -1,7 +1,5 @@
 (() => {
   const API = window.RSVP_API;
-  // The headcount is in. Set to false to bring the RSVP form back.
-  const RSVPS_CLOSED = true;
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const code = (params.get("c") || "").trim().toUpperCase();
@@ -29,14 +27,14 @@
   // ---- Event details ----
   const DETAIL_LABELS = [
     ["date", "When"], ["time", "Time"], ["place", "Meet at"], ["address", "Address"],
-    ["dropoff", "Parents"], ["bring", "Bring"], ["rsvpBy", "RSVP by"], ["contact", "Questions"],
+    ["dropoff", "Parents"], ["bring", "Bring"], ["contact", "Questions"],
   ];
   function renderDetails(ev) {
     const dl = $("details");
     dl.replaceChildren();
     if (!ev) return;
     for (const [key, label] of DETAIL_LABELS) {
-      if (!ev[key] || (key === "rsvpBy" && RSVPS_CLOSED)) continue;
+      if (!ev[key]) continue;
       const dt = document.createElement("dt");
       dt.textContent = label;
       const dd = document.createElement("dd");
@@ -95,10 +93,11 @@
       const bits = [];
       if (r.adults) bits.push(`${r.adults} grown-up${r.adults > 1 ? "s" : ""}`);
       if (r.siblings) bits.push(`${r.siblings} sibling${r.siblings > 1 ? "s" : ""}`);
-      el.textContent = `✅ Trainer ${invite.kid} joined Hunter's team!${bits.length ? " (+ " + bits.join(", ") + ")" : ""} Updated ${when}.${RSVPS_CLOSED ? "" : " You can change it below anytime."}`;
+      el.textContent = `✅ Trainer ${invite.kid} joined Hunter's team!${bits.length ? " (+ " + bits.join(", ") + ")" : ""} Updated ${when}.`;
     } else {
-      el.textContent = `We'll miss you, Trainer! Updated ${when}.${RSVPS_CLOSED ? "" : " If plans change, update it below."}`;
+      el.textContent = `We'll miss you, Trainer! Updated ${when}.`;
     }
+    if (invite.canRsvp === true) el.textContent += " You can update your RSVP below.";
     if (confirmation === "sent") el.textContent += " Check your inbox for a confirmation.";
     if (confirmation === "limited") el.textContent += " Your RSVP is saved. We skipped a repeat email.";
     if (confirmation === "failed") el.textContent += " Your RSVP is saved, but we couldn't send the confirmation email.";
@@ -116,6 +115,7 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (invite?.canRsvp !== true) return;
     const btn = $("submit-btn"), err = $("form-error");
     err.hidden = true;
     btn.disabled = true;
@@ -168,8 +168,8 @@
     syncEmail();
     renderDetails(invite.event);
     if (invite.rsvp) { prefill(invite.rsvp); showStatus(invite.rsvp); }
-    form.hidden = RSVPS_CLOSED;
-    $("closed").hidden = !RSVPS_CLOSED;
+    form.hidden = invite.canRsvp !== true;
+    $("closed").hidden = !form.hidden;
     show("invite");
   }
 

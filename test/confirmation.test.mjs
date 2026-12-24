@@ -10,7 +10,7 @@ const email = "parent+receipt@example.com";
 
 function setup({ rejectSave, limit, failMail } = {}) {
   const sent = [];
-  const invite = { kid: "Test Kid" };
+  const invite = { kid: "Test Kid", canRsvp: true };
   const details = { date: "Wednesday", place: "A & B", giftIdeas: "<fictional gift>" };
   const conditional = () => { throw Object.assign(new Error(), { name: "ConditionalCheckFailedException" }); };
   class Command { constructor(input) { this.input = input; } }
@@ -24,8 +24,9 @@ function setup({ rejectSave, limit, failMail } = {}) {
     const values = input.ExpressionAttributeValues;
     if (values[":r"]) {
       const condition = input.ConditionExpression;
-      assert.match(condition, /attribute_exists\(#k\)/);
-      if (rejectSave) conditional();
+      assert.match(condition, /^attribute_exists\(#k\) AND canRsvp = :yes/);
+      assert.equal(values[":yes"], true);
+      if (rejectSave || invite.canRsvp !== values[":yes"]) conditional();
       for (const [field, max] of [["adults", "maxAdults"], ["siblings", "maxSiblings"]]) {
         const count = values[":r"][field];
         if (!count) continue;
@@ -66,6 +67,25 @@ function setup({ rejectSave, limit, failMail } = {}) {
   }
   return { request, sent, invite };
 }
+
+test("only explicitly reopened invites can RSVP, even with a stale form", async () => {
+  const { request, sent, invite } = setup();
+  delete invite.canRsvp;
+  assert.equal((await request()).canRsvp, false);
+  assert.equal((await request({ canRsvp: true, email })).status, 403);
+  assert.equal(invite.rsvp, undefined);
+
+  invite.canRsvp = true;
+  assert.equal((await request()).canRsvp, true);
+  assert.equal((await request({})).status, 200);
+  invite.canRsvp = false;
+  assert.equal((await request({ going: false, email })).status, 403);
+  const closed = await request();
+  assert.equal(closed.canRsvp, false);
+  assert.equal(closed.rsvp.going, true);
+  assert.equal(closed.event.date, "Wednesday");
+  assert.equal(sent.length, 0);
+});
 
 test("optional address, invalid input and rejected saves never send", async () => {
   const { request, sent } = setup();

@@ -203,7 +203,7 @@ Resources:
                 const { kid, maxAdults = 0, maxSiblings = inv.Item.siblingsOk === true ? LEGACY_SIBLINGS : 0, rsvp } = inv.Item;
                 const event = ev.Item?.details || null;
                 if (event) delete event.giftIdeas;
-                return out(200, { kid, hasEmail: !!inv.Item.receiptEmail, maxAdults, maxSiblings, rsvp: rsvp || null, event });
+                return out(200, { kid, canRsvp: inv.Item.canRsvp === true, hasEmail: !!inv.Item.receiptEmail, maxAdults, maxSiblings, rsvp: rsvp || null, event });
               }
               if (method === "POST") {
                 let b;
@@ -225,9 +225,9 @@ Resources:
                   at: new Date().toISOString(),
                 };
                 if (!isCount(rsvp.adults) || !isCount(rsvp.siblings)) return out(400, { error: "bad_count" });
-                // Check the stored limits atomically, even if they changed since the page loaded.
-                let cond = "attribute_exists(#k)";
-                const vals = { ":r": rsvp };
+                // Only explicitly reopened invites can save. Check access and limits at write time.
+                let cond = "attribute_exists(#k) AND canRsvp = :yes";
+                const vals = { ":r": rsvp, ":yes": true };
                 if (rsvp.adults > 0) {
                   cond += " AND maxAdults >= :adults";
                   vals[":adults"] = rsvp.adults;
@@ -236,7 +236,6 @@ Resources:
                   vals[":siblings"] = rsvp.siblings;
                   if (rsvp.siblings <= LEGACY_SIBLINGS) {
                     cond += " AND (maxSiblings >= :siblings OR (attribute_not_exists(maxSiblings) AND siblingsOk = :yes))";
-                    vals[":yes"] = true;
                   } else {
                     cond += " AND maxSiblings >= :siblings";
                   }
