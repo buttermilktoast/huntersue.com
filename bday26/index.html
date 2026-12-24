@@ -9,11 +9,11 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>Hunter turns 10! 🎉</title>
   <meta property="og:title" content="You're invited — Hunter turns 10!">
-  <meta property="og:description" content="Open your invite to see the details and RSVP.">
+  <meta property="og:description" content="Open your invite to see the party details.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=closed">
 </head>
 <body>
   <div id="scene" aria-hidden="true">
@@ -50,6 +50,11 @@
       <dl id="details" class="details"></dl>
 
       <div id="status" class="status" role="status" hidden></div>
+
+      <div id="closed" class="closed" hidden>
+        <h2>RSVPs are closed</h2>
+        <p>We had to turn in our final headcount. If your plans have changed or you have a question, please text us.</p>
+      </div>
 
       <form id="rsvp-form" class="rsvp">
         <fieldset class="choice">
@@ -95,6 +100,6 @@
   </main>
 
   <script src="config.js"></script>
-  <script src="app.js?v=guest-limits"></script>
+  <script src="app.js?v=closed"></script>
 </body>
 </html>

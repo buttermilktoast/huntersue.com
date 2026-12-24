@@ -25,7 +25,7 @@ npm run teardown   # interactive; deletes the stack and ALL RSVP data
 
 ## Architecture
 
-**Request flow:** `bday26/index.html` loads `config.js` (sets `window.RSVP_API`) then `app.js`. `app.js` reads `?c=CODE`, calls `GET {API}?c=CODE`, and gets back `{kid, maxSiblings, maxAdults, rsvp, hasEmail, event}`. The form `POST`s JSON `{c, going, adults, siblings, parent, phone, email, clearEmail, note}` to the same URL. The page shows three mutually exclusive sections (`loading` / `enter` / `invite`).
+**Request flow:** `bday26/index.html` loads `config.js` (sets `window.RSVP_API`) then `app.js`. `app.js` reads `?c=CODE`, calls `GET {API}?c=CODE`, and gets back `{kid, maxSiblings, maxAdults, rsvp, hasEmail, event}`. The form `POST`s JSON `{c, going, adults, siblings, parent, phone, email, clearEmail, note}` to the same URL. The page shows three mutually exclusive sections (`loading` / `enter` / `invite`). `RSVPS_CLOSED` in `app.js` swaps the form for a closed notice; it is page-only, so the API still accepts `POST`s.
 
 **The Lambda lives inline in `infra/template.yaml`** (`Code.ZipFile`, CommonJS, using the AWS SDK bundled in the `nodejs22.x` runtime). To change API behavior, edit the template and run `npm run deploy`. There is no separate handler file.
 

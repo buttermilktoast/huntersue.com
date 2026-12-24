@@ -37,6 +37,10 @@ body {
 .status { padding: 12px 14px; background: var(--ok-bg, #ecfdf5); color: var(--ok-ink, #065f46); border: 2px solid var(--ok-line, #a7f3d0); border-radius: var(--radius, 12px); }
 .status.no { background: var(--no-bg, #f3f4f6); color: var(--no-ink, #374151); border-color: var(--no-line, #e5e7eb); }
 
+.closed { padding: 16px 14px; text-align: center; background: #fff8d6; border: 2px solid #ffda25; border-radius: 12px; }
+.closed h2 { margin: 0 0 6px; font: 400 23px/1.15 var(--display); }
+.closed p { margin: 0; text-wrap: balance; }
+
 .rsvp { display: grid; gap: 14px; margin-top: 4px; }
 label { display: grid; gap: 6px; font-weight: 700; font-size: .95em; }
 input, select, textarea {
