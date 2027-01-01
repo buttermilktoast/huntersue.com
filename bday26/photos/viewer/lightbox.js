@@ -1,11 +1,8 @@
-// The photo and video viewer every template shares (PROJECTS.md §4.1), first written for Photo Tree.
-// Swipe left or right for the next or previous photo, drag down to close, pinch or double-tap to zoom a
-// photo; ‹ › and the arrow keys do the same. A video plays here and only here. The reaction row sits under
-// every photo. A template restyles it with CSS custom properties (kit.css), not new markup.
+// One photo or video at a time. Swipe or use ‹ › and the arrow keys for the next, drag down to close, pinch or
+// double-tap to zoom. A video plays only here. First written for MerryRoll; style.css gives it its looks.
 import markup from "./lightbox-markup.js";
 import { SLOP, isFlick, velocity } from "./gestures.js";
 import { createPreloader, fullSrc, mediaLabel } from "./media.js";
-import { createReactionBar } from "./reaction-bar.js";
 
 const SWIPED_KEY = "merryroll-demo-swiped";
 const remembered = (k) => { try { return localStorage.getItem(k) === "1"; } catch { return false; } };
@@ -18,7 +15,7 @@ const clamp01 = (x) => clamp(x, 0, 1);
  * tilt: the frame's resting angle in degrees. onShow(i) runs after each photo is shown (opened, swiped
  * to or stepped to); onClose() after it closes. Returns { open, close, isOpen, index, fit, dispose }.
  */
-export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1.2, onShow = () => {}, onClose = () => {}, signal }) {
+export function createLightbox(root, { getPhotos, dateText, tilt = 0, onShow = () => {}, onClose = () => {}, signal }) {
   const holder = document.createElement("div");
   holder.innerHTML = markup;
   const lbEl = holder.firstElementChild;
@@ -36,7 +33,6 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
   function open(i, dir = 0) {
     const photos = getPhotos();
     if (!photos.length) return;
-    closePicker(false);
     // Going past either end goes round to the other: say so, or it looks like the year started over.
     if (!lbEl.hidden && photos.length > 1 && (i < 0 || i >= photos.length)) flashNote(i < 0 ? "Round to the last photo" : "Back to the first photo");
     resetPhotoGesture();
@@ -60,7 +56,6 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
     $("lb-caption").textContent = p.caption || p.place || ""; $("lb-date").textContent = dateText(p);
     $("lb-place").textContent = p.caption ? p.place || "" : "";
     $("lb-count").textContent = (lbIndex + 1) + " of " + photos.length;
-    bar.show(p);
     // The next photo slides in from the side it's on, so a swipe and the arrows tell the same story.
     figEl.style.animation = "none";
     if (dir && !REDUCE) figEl.animate([{ transform: "translateX(" + dir * 45 + "%) rotate(" + (tilt + dir * 4) + "deg)", opacity: 0 }, { transform: BASE_TILT, opacity: 1 }], { duration: 340, easing: "cubic-bezier(.2, .8, .2, 1)" });
@@ -70,7 +65,7 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
     onShow(lbIndex);
   }
 
-  // Size the photo to the room that's actually left, so the ✕, caption, reactions and ‹ › row always fit.
+  // Size the photo to the room that's actually left, so the ✕, caption and ‹ › row always fit.
   // CSS can't: vh on a phone is the height with the browser's toolbars hidden, and the caption wraps.
   // The frame narrows to the photo's shape. Measured twice, since a narrower frame can wrap the caption.
   const FRAME_PAD = 14;
@@ -80,7 +75,7 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
     if (!p) return;
     const cs = getComputedStyle(lbEl), px = (v) => parseFloat(v) || 0;
     const side = px(getComputedStyle(figEl).paddingLeft) || FRAME_PAD;
-    // A phone on its side lays the place, reactions and arrows beside the photo instead of under it (kit.css).
+    // A phone on its side lays the place and arrows beside the photo instead of under it (style.css).
     const beside = cs.flexDirection === "row", meta = lbEl.querySelector(".lb-meta");
     const roomW = Math.min(600, lbEl.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) - (beside ? meta.offsetWidth + px(cs.columnGap) : 0)) - side * 2;
     const roomH = lbEl.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom) - (beside ? 0 : px(cs.rowGap));
@@ -98,11 +93,6 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
   $("lb-img").addEventListener("load", fit);   // a sample photo's shape is only known once it loads
   window.addEventListener("resize", fit, { signal });
 
-  // The emoji row under the photo, and its "more" sheet over the lightbox (reaction-bar.js).
-  const bar = createReactionBar({ reactions, host: lbEl, className: "lb-react", hintClass: "lb-react-hint", onRender: () => fit() });
-  lbEl.querySelector(".lb-meta").insertBefore(bar.hint, $("lb-row")).after(bar.row);
-  const closePicker = (refocus) => bar.closePicker(refocus);
-
   /** Stops the video and drops its download, so a closed or skipped video stops using data. */
   function stopVideo() {
     const v = $("lb-video");
@@ -113,7 +103,6 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
   function close() {
     if (lbEl.hidden) return;
     clearTimeout(teachTimer); $("lb-next").classList.remove("beckon");
-    closePicker(false);
     stopVideo();
     resetPhotoGesture();
     $("lb-note").classList.remove("show");
@@ -134,7 +123,7 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
   // ---------------------------------------------------------------------------------------------
   // Gestures, on one handler so they can't fight. A sideways drag carries the photo with the finger and
   // lets go onto the next one; a drag down puts it back; a pinch, a double tap or the wheel zooms the
-  // photo inside its frame, and a zoomed photo pans instead. The buttons, the reactions and a video's
+  // photo inside its frame, and a zoomed photo pans instead. The buttons and a video's
   // control strip keep their own taps and drags. The whole lightbox takes these (touch-action: none),
   // so a pinch zooms the photo, not the page under it.
   // ---------------------------------------------------------------------------------------------
@@ -201,7 +190,7 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
     swallowClick = false;
     if (e.pointerType === "mouse") pointers.clear();   // a mouse is one pointer, whatever was missed
     if (leaving || pointers.size >= 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
-    if (e.target.closest("button, a, input, .lb-react, .react-pick")) return;
+    if (e.target.closest("button, a, input")) return;
     if (e.target.tagName === "VIDEO" && e.clientY > e.target.getBoundingClientRect().bottom - VIDEO_CONTROLS) return;   // its scrubber
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
@@ -317,8 +306,7 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
   window.addEventListener("keydown", (e) => {
     if (lbEl.hidden) return;
     e.stopPropagation();
-    if (bar.isPickerOpen()) { if (e.key === "Escape") closePicker(); }   // the sheet's own keys only
-    else if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "Escape") { if (zoom.s > 1) setZoom(1, 0, 0, true); else close(); }
   }, { capture: true, signal });
@@ -332,7 +320,6 @@ export function createLightbox(root, { getPhotos, reactions, dateText, tilt = -1
       disposed = true;
       clearTimeout(teachTimer); clearTimeout(noteTimer);
       stopVideo();
-      bar.dispose();
     },
   };
 }

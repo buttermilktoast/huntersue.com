@@ -1,9 +1,3 @@
-export const sizeOf = (src) => ({ w: src.naturalWidth || src.width, h: src.naturalHeight || src.height });
-export function drawCover(c, src, x, y, w, h) {
-  const s = sizeOf(src), k = Math.max(w / s.w, h / s.h), sw = w / k, sh = h / k;
-  c.drawImage(src, (s.w - sw) / 2, (s.h - sh) / 2, sw, sh, x, y, w, h);
-}
-
 export function rng(seed) {
   let a = seed >>> 0;
   return () => {

@@ -27,7 +27,7 @@ export async function openLocked(endpoint, album) {
   let first = saved ? await attempt(saved).catch(() => ({ error: "You seem to be offline. Try again." })) : {};
   if (first.data) return first.data;
 
-  element("page-status").hidden = true;
+  element("status-panel").hidden = true;
   form.hidden = false;
   problem.textContent = saved ? first.error.replace("That code didn’t work.", "The code for this album has changed.").replace("Check it and try again.", "Ask for the new one.") : "";
   input.focus();
@@ -36,6 +36,8 @@ export async function openLocked(endpoint, album) {
       event.preventDefault();
       if (button.disabled) return;
       const code = input.value.toLowerCase().replace(/[\s-]/g, "");
+      // Invite codes are five characters, so say which code this page wants.
+      if (/^[a-z2-9]{5}$/.test(code)) { problem.textContent = "That looks like your invite code. The photos have their own code."; input.select(); return; }
       if (!/^[a-z0-9]{6,12}$/.test(code)) { problem.textContent = "Codes are 6 to 12 letters and numbers."; input.focus(); return; }
       button.disabled = true; problem.textContent = "";
       const { data, error } = await attempt(code).catch(() => ({ error: "You seem to be offline. Try again." }));
@@ -43,7 +45,7 @@ export async function openLocked(endpoint, album) {
       if (error) { problem.textContent = error; input.select(); return; }
       input.blur();
       form.hidden = true;
-      element("page-status").hidden = false;
+      element("status-panel").hidden = false;
       resolve(data);
     });
   });

@@ -6,21 +6,14 @@ function photoDate(takenAt) {
   return Number.isNaN(date.valueOf()) ? null : date;
 }
 
-/** The API's `{ card, photos }` as the balloons want it. The title and greeting are the ones set in the app. */
-export function createProject({ card, photos, reactions = [], recipient = null }, { sample = false, historyKey } = {}) {
+/** The API's `{ card, photos }` as the cards want it. The page's own words are in index.html. */
+export function createProject({ card, photos }, { historyKey } = {}) {
   return {
-    title: card.title,
-    greeting: card.greeting,
-    signature: card.signature ?? "",
     year: card.year,
-    sample,
     historyKey,
-    reactions,
-    recipient,
-    card: { front: card.cardFront?.url ?? null, back: card.cardBack?.url ?? null },
     photos: photos.map((photo) => {
       const date = photoDate(photo.takenAt);
-      return { ...photo, month: date ? date.getUTCMonth() : null, dateLabel: date ? dateFormat.format(date) : "" };
+      return { ...photo, dateLabel: date ? dateFormat.format(date) : "" };
     }),
   };
 }

@@ -1,6 +1,5 @@
 // The ?demo party, painted on canvas: no real photo, child or place.
 import { hash, lin, rng } from "./images.js";
-import { REACTION_EMOJI } from "./kit/reactions.js";
 
 const PARTY = ["#e5383b", "#ffd84d", "#1f9e6e", "#7a4fd0", "#ec4f93", "#1e88c9"];
 const MOMENTS = [
@@ -53,9 +52,7 @@ function paint({ id, scene }) {
   return canvas;
 }
 
-const COUNTS = { b1: { heart: 4, yum: 3 }, b2: { heart: 2 }, b6: { laugh: 5, clap: 2 }, b9: { tada: 7, heart: 3 }, b13: { party: 4 } };
 export const demo = () => ({
-  reactions: Object.keys(REACTION_EMOJI),
-  card: { title: "The big party", greeting: "Thanks for coming!", year: 2026 },
-  photos: MOMENTS.map((m) => ({ ...m, url: paint(m).toDataURL("image/jpeg", 0.87), reactions: { ...COUNTS[m.id] } })),
+  card: { title: "The big party", year: 2026 },
+  photos: MOMENTS.map((m) => { const c = paint(m); return { ...m, w: c.width, h: c.height, url: c.toDataURL("image/jpeg", 0.87) }; }),
 });

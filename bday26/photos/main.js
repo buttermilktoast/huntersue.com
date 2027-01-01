@@ -3,10 +3,16 @@
 import { ALBUM, API } from "./config.js";
 import { openLocked, reloadWhenStale } from "./code-entry.js";
 import { createProject } from "./project.js";
-import { mount } from "./balloons/index.js";
+import { showCards } from "./cards.js";
 
-const scene = document.getElementById("scene-root");
-const status = document.getElementById("page-status");
+const panel = document.getElementById("status-panel");
+
+/** Says something where the cards would be. The Poké Ball stops wobbling: nothing is loading any more. */
+function say(text) {
+  document.getElementById("page-status").textContent = text;
+  document.getElementById("ball").classList.remove("wobble");
+  panel.hidden = false;
+}
 
 async function loadAlbum() {
   const endpoint = `${API}/project-card/${ALBUM}`;
@@ -23,20 +29,16 @@ async function loadAlbum() {
 async function start() {
   // ?demo shows a painted party, for trying out changes without the code.
   const sample = new URLSearchParams(location.search).has("demo");
-  if (!sample && !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(ALBUM)) { status.textContent = "The photos aren’t up yet. Check back soon!"; return; }
+  if (!sample && !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(ALBUM)) { say("The photos aren’t up yet. Check back soon!"); return; }
   const data = sample ? await (await import("./demo.js")).demo() : await loadAlbum();
-  if (!data) { status.textContent = "This album isn’t available."; return; }
-  const project = createProject(data, { sample, historyKey: sample ? undefined : `merryroll-viewed:${ALBUM}` });
-  document.title = project.title;
-  if (!project.photos.length && !project.card.front && !project.card.back) { status.textContent = "There are no photos yet."; return; }
-  scene.hidden = false;
-  mount(scene, project);
-  status.hidden = true;
+  if (!data) { say("This album isn’t available."); return; }
+  const project = createProject(data, { historyKey: sample ? undefined : `merryroll-viewed:${ALBUM}` });
+  if (!project.photos.length) { say("There are no photos yet."); return; }
+  showCards(document.getElementById("dex"), project);
+  panel.hidden = true;
 }
 
 start().catch((error) => {
   console.error("The page could not load.", error);
-  scene.hidden = true;
-  status.hidden = false;
-  status.textContent = "The photos could not load. Refresh to try again.";
+  say("The photos could not load. Refresh to try again.");
 });

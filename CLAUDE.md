@@ -51,12 +51,12 @@ The header in `bday26/index.html` uses `hunter.svg` for the lettering and `birth
 
 ## Party photos (`/bday26/photos/`)
 
-Photos are picked in the MerryRoll app and stay in MerryRoll's private storage. This page is an editable copy of MerryRoll's Balloons template (`../merryroll/web`) as plain ES modules, so changes here never affect MerryRoll and its updates don't arrive here.
+The party photos as trading cards, in the invite's style. Photos are picked in the MerryRoll app (`../merryroll`) and stay in its private storage. Plain ES modules, no build step.
 
 - `config.js` names the album (`name/album` from its MerryRoll link). `main.js` GETs `{API}/project-card/{ALBUM}`, gets `{locked: true}`, and `code-entry.js` POSTs the code in the body, never in the URL. Photo links in the answer expire after an hour. The album code is separate from the RSVP invite codes.
-- To change the look: `balloons/style.css` (sky, type), `COLORS` in `balloons/index.js` (balloons), `balloons/layout.js` (where they float), `balloons/markup.js` (bunting, present, buttons). `kit/` is the photo viewer and "All photos". The title and greeting come from the app.
+- `index.html` has the page's words and reuses `../hunter.svg` and `../birthday-team.svg`. `style.css` copies the invite's sky, hills, ribbon and panel from `../style.css`, so change both to keep them matching. `cards.js` builds the cards and their colors (`TYPES`). `viewer/` opens one photo or video. Captions come from the app.
 - `?demo` shows a painted party without a code.
-- Never commit the album code, a photo or a photo link. Before the code is right, the page must not name the album.
+- Never commit the album code, a photo or a photo link. Before the code is right, show only what the invite already makes public: no album title, captions or counts.
 - The API only answers allowed origins: `AllowedOrigins` in MerryRoll's `api/template.yaml`. Port 5173 is allowed for local work; 8080 isn't.
 
 ## Printed cards
