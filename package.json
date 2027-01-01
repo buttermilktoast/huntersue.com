@@ -9,7 +9,8 @@
     "cards": "node scripts/seed.mjs --dry",
     "rsvps": "node scripts/export.mjs",
     "teardown": "bash scripts/teardown.sh",
-    "serve": "npx --yes serve -l 8080 ."
+    "serve": "npx --yes serve -l 8080 .",
+    "photos": "npx --yes serve -l 5173 ."
   },
   "devDependencies": {
     "@aws-sdk/client-cloudformation": "^3.700.0",

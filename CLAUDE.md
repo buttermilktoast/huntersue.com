@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A public GitHub Pages site (custom domain via `CNAME`) that hosts a kid's birthday invite at `/bday26/`. The root `index.html` just redirects there. A small AWS backend (one CloudFormation stack: DynamoDB table + Lambda Function URL) checks invite codes and stores RSVPs.
+A public GitHub Pages site (custom domain via `CNAME`) that hosts a kid's birthday invite at `/bday26/`. The party is over, so the root `index.html` redirects to the photos at `/bday26/photos/`. The invite still opens at `/bday26/`. A small AWS backend (one CloudFormation stack: DynamoDB table + Lambda Function URL) checks invite codes and stores RSVPs.
 
 The site has no build step or bundler. Run `node --test` for offline Lambda tests. The page is plain HTML/CSS/vanilla JS served as-is; `scripts/*.mjs` are Node ESM scripts run locally with the user's AWS credentials.
 
@@ -18,6 +18,7 @@ node scripts/cards.mjs  # rebuild out/cards.html + cards.pdf from existing codes
 npm run seed       # upsert guests + #EVENT row into DynamoDB, then build cards
 npm run rsvps      # scan table, print summary, write out/rsvps.csv
 npm run deploy     # aws cloudformation deploy + rewrite bday26/config.js
+npm run photos     # static server at http://localhost:5173 (open /bday26/photos/, or /bday26/photos/?demo)
 npm run teardown   # interactive; deletes the stack and ALL RSVP data
 ```
 
@@ -47,6 +48,16 @@ npm run teardown   # interactive; deletes the stack and ALL RSVP data
 The header in `bday26/index.html` uses `hunter.svg` for the lettering and `birthday-team.svg` for Bagon and Pikachu.
 
 `/bday26/` shows the code form. QR cards and private email update links use `?c=CODE` to look up the invite directly through the API.
+
+## Party photos (`/bday26/photos/`)
+
+Photos are picked in the MerryRoll app and stay in MerryRoll's private storage. This page is an editable copy of MerryRoll's Balloons template (`../merryroll/web`) as plain ES modules, so changes here never affect MerryRoll and its updates don't arrive here.
+
+- `config.js` names the album (`name/album` from its MerryRoll link). `main.js` GETs `{API}/project-card/{ALBUM}`, gets `{locked: true}`, and `code-entry.js` POSTs the code in the body, never in the URL. Photo links in the answer expire after an hour. The album code is separate from the RSVP invite codes.
+- To change the look: `balloons/style.css` (sky, type), `COLORS` in `balloons/index.js` (balloons), `balloons/layout.js` (where they float), `balloons/markup.js` (bunting, present, buttons). `kit/` is the photo viewer and "All photos". The title and greeting come from the app.
+- `?demo` shows a painted party without a code.
+- Never commit the album code, a photo or a photo link. Before the code is right, the page must not name the album.
+- The API only answers allowed origins: `AllowedOrigins` in MerryRoll's `api/template.yaml`. Port 5173 is allowed for local work; 8080 isn't.
 
 ## Printed cards
 
